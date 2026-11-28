@@ -1,0 +1,64 @@
+@extends('admin.layout.app')
+
+@section('title', __('admin.patient_details') . ' - ' . $patient->name)
+
+@section('content')
+@php
+    $whatsappPhone = preg_replace('/\D+/', '', (string) ($patient->phone ?? ''));
+    if (str_starts_with($whatsappPhone, '00')) $whatsappPhone = substr($whatsappPhone, 2);
+    $recordCode = $patient->record_code ?: 'HNV-' . str_pad($patient->id, 6, '0', STR_PAD_LEFT);
+    $viewerId = auth()->id();
+    $pendingPhotos = $patient->progressPhotos->where('status', 'pending')->count();
+@endphp
+<div class="page-header patient-page-header">
+    <div><p class="eyebrow">{{ __('admin.patients') }} · {{ $recordCode }}</p><h1>{{ __('admin.patient_details') }}</h1><p>{{ $patient->name }}</p></div>
+    <div class="action-toolbar">
+        <a href="{{ route('admin.patients.index') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }} me-1"></i>{{ __('admin.back_to_list') }}</a>
+        <a href="{{ route('admin.patients.edit', $patient->id) }}" class="btn btn-primary"><i class="fas fa-pen me-1"></i>{{ __('admin.edit') }}</a>
+        <form action="{{ route('admin.patients.destroy', $patient->id) }}" method="POST" class="delete-confirm d-inline">@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash me-1"></i>{{ __('admin.delete') }}</button></form>
+    </div>
+</div>
+
+<nav class="patient-tabs-wrap mb-4" aria-label="أقسام ملف المريضة">
+    <div class="nav patient-tabs" id="patient-tabs" role="tablist">
+        <button class="nav-link active" id="summary-tab" data-bs-toggle="tab" data-bs-target="#patient-summary" type="button" role="tab"><i class="fas fa-user me-2"></i>الملخص</button>
+        <button class="nav-link" id="medical-tab" data-bs-toggle="tab" data-bs-target="#patient-medical" type="button" role="tab"><i class="fas fa-notes-medical me-2"></i>التاريخ الطبي</button>
+        <button class="nav-link" id="photos-tab" data-bs-toggle="tab" data-bs-target="#patient-photos" type="button" role="tab"><i class="fas fa-images me-2"></i>الصور والمتابعة @if($pendingPhotos)<span class="patient-tab-count">{{ $pendingPhotos }}</span>@endif</button>
+    </div>
+</nav>
+
+<div class="tab-content patient-tab-content">
+    <div class="tab-pane fade show active" id="patient-summary" role="tabpanel" aria-labelledby="summary-tab">
+        <div class="row g-4">
+            <div class="col-xl-4"><section class="panel-card detail-profile-card h-100"><div class="profile-avatar"><i class="fas fa-user-injured"></i></div><h2>{{ $patient->name }}</h2><span class="record-chip">{{ $recordCode }}</span><div class="info-list text-start mt-4"><div><span>{{ __('admin.phone_number') }}</span><strong dir="ltr">{{ $patient->phone }}</strong></div><div><span>{{ __('admin.age') }}</span><strong>{{ $patient->age ?? '-' }}</strong></div><div><span>{{ __('admin.linked_user') }}</span><strong>{{ $patient->user?->name ?? __('admin.no_linked_user') }}</strong></div><div><span>{{ __('admin.address') }}</span><strong>{{ $patient->address ?: __('admin.no_address') }}</strong></div></div>@if($whatsappPhone !== '')<a href="https://wa.me/{{ $whatsappPhone }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success w-100 mt-4"><i class="fab fa-whatsapp me-1"></i>{{ __('admin.open_whatsapp') }}</a>@endif</section></div>
+            <div class="col-xl-8"><section class="panel-card h-100"><div class="panel-heading"><div><h3>{{ __('admin.medical_files') }}</h3><p>{{ __('admin.upload_file_hint') }}</p></div></div>@if($patient->medical_file)<a href="{{ \App\Services\ProtectedFileUrl::make('patient', $patient->id, 'medical', $viewerId) }}" target="_blank" class="file-row"><i class="fas fa-file-medical"></i><span>{{ __('admin.primary_medical_file') }}</span><i class="fas fa-external-link-alt"></i></a>@endif @forelse($patient->documents as $document)<a href="{{ \App\Services\ProtectedFileUrl::make('patient-document', $document->id, 'file', $viewerId) }}" target="_blank" class="file-row"><i class="fas {{ str_starts_with((string) $document->mime_type, 'image/') ? 'fa-image' : 'fa-file-medical' }}"></i><span class="text-truncate">{{ $document->original_name ?: __('admin.medical_attachment') }}<small class="d-block text-muted">{{ $document->created_at->locale(app()->getLocale())->translatedFormat('d M Y، H:i') }}</small></span><i class="fas fa-external-link-alt"></i></a>@empty @if(!$patient->medical_file)<p class="empty-copy">{{ __('admin.no_documents') }}</p>@endif @endforelse<form action="{{ route('admin.patients.documents.store', $patient) }}" method="POST" enctype="multipart/form-data" class="upload-box mt-3">@csrf<label for="patient_file" class="form-label">{{ __('admin.upload_new_file') }}</label><input id="patient_file" type="file" name="file" class="form-control mb-2" accept="image/*,.pdf" capture="environment" required><input type="text" name="notes" class="form-control mb-2" placeholder="{{ __('admin.optional_note') }}"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-camera me-1"></i>{{ __('admin.upload_file') }}</button><div class="form-text">{{ __('admin.direct_photo_hint') }}</div></form></section></div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="patient-medical" role="tabpanel" aria-labelledby="medical-tab">
+        <section class="panel-card mb-4"><div class="panel-heading"><div><h3>{{ __('admin.medical_history') }}</h3><p>{{ __('admin.patient_notes_hint') }}</p></div></div><p class="mb-0 text-readable">{{ $patient->notes ?: __('admin.no_notes') }}</p></section>
+        <section class="panel-card mb-4"><div class="panel-heading"><div><h3>قوالب الحالات والبروتوكولات</h3><p>اختاري كوداً جاهزاً، عدّلي النص عند الحاجة، ثم أضيفيه إلى ملف المريضة.</p></div></div><form action="{{ route('admin.patients.templates.apply', $patient) }}" method="POST" class="row g-3 mb-4">@csrf<div class="col-md-4"><select name="template_id" class="form-select" required onchange="document.getElementById('template-content').value=this.options[this.selectedIndex].dataset.content || ''"><option value="">اختاري القالب</option>@foreach($noteTemplates as $template)<option value="{{ $template->id }}" data-content="{{ $template->content }}">{{ $template->code }} · {{ $template->name }}</option>@endforeach</select></div><div class="col-md-8"><textarea id="template-content" name="content" rows="4" class="form-control" required placeholder="محتوى القالب قابل للتعديل قبل الإضافة"></textarea></div><div class="col-12"><button class="btn btn-primary">إضافة إلى ملف المريضة</button></div></form><details><summary class="fw-bold">إنشاء قالب جديد</summary><form action="{{ route('admin.patient-note-templates.store') }}" method="POST" class="row g-3 mt-2">@csrf<div class="col-md-3"><input name="code" class="form-control" placeholder="ACNE-01" required></div><div class="col-md-5"><input name="name" class="form-control" placeholder="اسم الحالة أو البروتوكول" required></div><div class="col-12"><textarea name="content" class="form-control" rows="4" placeholder="النص الجاهز" required></textarea></div><div class="col-12"><button class="btn btn-outline-primary">حفظ القالب</button></div></form></details></section>
+        <section class="panel-card"><div class="panel-heading"><div><h3>{{ __('admin.medical_facts') }}</h3><p>{{ __('admin.medical_facts_hint') }}</p></div></div>@forelse($patient->medicalFacts as $fact) @php($factStatusKey = trans()->has('admin.fact_' . $fact->status) ? 'admin.fact_' . $fact->status : null)<div class="record-row"><div><div class="d-flex flex-wrap gap-2 align-items-center"><span class="record-chip">{{ str_replace('_', ' ', $fact->key) }}</span><span class="status-pill {{ $fact->status === 'confirmed' ? 'success' : ($fact->status === 'ignored' ? 'danger' : 'warning') }}">{{ $factStatusKey ? __($factStatusKey) : ucfirst($fact->status) }}</span><small class="text-muted">{{ __('admin.confidence') }} {{ number_format($fact->confidence * 100, 0) }}%</small></div><p class="mb-1 mt-2">{{ $fact->value }}</p></div><div class="action-toolbar"><form action="{{ route('admin.patients.medicalFacts.status', $fact) }}" method="POST">@csrf<input type="hidden" name="status" value="confirmed"><button class="btn btn-sm btn-outline-success">{{ __('admin.confirm') }}</button></form><form action="{{ route('admin.patients.medicalFacts.status', $fact) }}" method="POST">@csrf<input type="hidden" name="status" value="ignored"><button class="btn btn-sm btn-outline-secondary">{{ __('admin.ignore') }}</button></form></div></div>@empty<p class="empty-copy">{{ __('admin.no_suggested_facts') }}</p>@endforelse</section>
+    </div>
+
+    <div class="tab-pane fade" id="patient-photos" role="tabpanel" aria-labelledby="photos-tab">
+        <section class="panel-card mb-4"><div class="panel-heading"><div><h3>{{ __('admin.current_approved_progress') }}</h3><p>{{ __('admin.progress_hint') }}</p></div></div><div class="detail-image-grid"><div><h4>{{ __('admin.before') }}</h4>@if($patient->image_before)<img src="{{ \App\Services\ProtectedFileUrl::make('patient', $patient->id, 'before', $viewerId) }}" alt="{{ __('admin.before') }}">@else<div class="empty-image">{{ __('admin.no_image') }}</div>@endif</div><div><h4>{{ __('admin.after') }}</h4>@if($patient->image_after)<img src="{{ \App\Services\ProtectedFileUrl::make('patient', $patient->id, 'after', $viewerId) }}" alt="{{ __('admin.after') }}">@else<div class="empty-image">{{ __('admin.no_image') }}</div>@endif</div></div></section>
+        <section class="panel-card"><div class="panel-heading"><div><h3>{{ __('admin.before_after_submissions') }}</h3><p>{{ __('admin.progress_submissions_hint') }}</p></div><span class="soft-count">{{ $patient->progressPhotos->count() }}</span></div>
+            @forelse($patient->progressPhotos as $photo) @php($photoStatusKey = trans()->has('admin.photo_' . $photo->status) ? 'admin.photo_' . $photo->status : null)<div class="submission-card" id="progress-photo-{{ $photo->id }}"><div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><div class="d-flex flex-wrap gap-2"><span class="status-pill {{ $photo->status === 'approved' ? 'success' : ($photo->status === 'rejected' ? 'danger' : 'warning') }}">{{ $photoStatusKey ? __($photoStatusKey) : ucfirst($photo->status) }}</span>@if($photo->consent_for_discount)<span class="record-chip">{{ __('admin.discount_consent') }}</span>@endif @if($photo->coupon)<span class="record-chip">{{ $photo->coupon->code }}</span>@endif</div><small class="text-muted">{{ $photo->created_at->locale(app()->getLocale())->translatedFormat('d M Y، H:i') }}</small></div><div class="detail-image-grid compact"><div><h4>{{ __('admin.before') }}</h4><img src="{{ \App\Services\ProtectedFileUrl::make('progress-photo', $photo->id, 'before', $viewerId) }}" alt="{{ __('admin.before') }}"></div><div><h4>{{ __('admin.after') }}</h4><img src="{{ \App\Services\ProtectedFileUrl::make('progress-photo', $photo->id, 'after', $viewerId) }}" alt="{{ __('admin.after') }}"></div></div>@if($photo->status === 'pending')<div class="d-flex flex-wrap gap-2 justify-content-end mt-3"><form action="{{ route('admin.patients.progressPhotos.approve', $photo) }}" method="POST">@csrf<button type="submit" class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>{{ __('admin.approve_create_discount') }}</button></form><form action="{{ route('admin.patients.progressPhotos.reject', $photo) }}" method="POST" class="d-flex gap-2"><input type="text" name="rejection_reason" class="form-control form-control-sm" placeholder="{{ __('admin.rejection_reason') }}"><button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-times me-1"></i>{{ __('admin.reject') }}</button></form></div>@elseif($photo->status === 'approved' && $photo->consent_for_publication)<div class="d-flex justify-content-end mt-3"><form action="{{ route('admin.patients.progressPhotos.publish', $photo) }}" method="POST">@csrf<button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-images me-1"></i>عرض في سلايدر قبل وبعد</button></form></div>@elseif($photo->rejection_reason)<div class="alert alert-danger mt-3 mb-0">{{ $photo->rejection_reason }}</div>@endif</div>@empty<p class="empty-copy">{{ __('admin.no_progress_submissions') }}</p>@endforelse
+        </section>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#progress-photo-')) return;
+    const photosTab = document.getElementById('photos-tab');
+    if (!photosTab) return;
+    bootstrap.Tab.getOrCreateInstance(photosTab).show();
+    setTimeout(function () { document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 180);
+});
+</script>
+@endpush

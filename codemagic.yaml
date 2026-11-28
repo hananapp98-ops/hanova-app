@@ -1,0 +1,31 @@
+workflows:
+  android-release:
+    name: Hanova Android Release
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: app
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    environment:
+      flutter: stable
+      android_signing:
+        - hanova_upload_keystore
+    scripts:
+      - name: Install Flutter dependencies
+        script: flutter pub get
+      - name: Analyze Flutter project
+        script: flutter analyze
+      - name: Build Android App Bundle
+        script: flutter build appbundle --release --build-number=$BUILD_NUMBER
+      - name: Build universal APK
+        script: flutter build apk --release --build-number=$BUILD_NUMBER
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*.apk
+      - flutter_drive.log
