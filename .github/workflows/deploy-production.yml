@@ -45,10 +45,12 @@ jobs:
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          PUBLIC_PATH: ${{ secrets.PUBLIC_PATH }}
         run: |
           set -euo pipefail
           ssh -i ~/.ssh/hanova_deploy -p "${SERVER_PORT:-22}" \
-            "$SERVER_USER@$SERVER_HOST" "mkdir -p '$DEPLOY_PATH'"
+            "$SERVER_USER@$SERVER_HOST" \
+            "mkdir -p '$DEPLOY_PATH' '$PUBLIC_PATH'"
 
           rsync -az --delete \
             --exclude='.env' \
@@ -66,10 +68,12 @@ jobs:
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
           SERVER_USER: ${{ secrets.SERVER_USER }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          PUBLIC_PATH: ${{ secrets.PUBLIC_PATH }}
         run: |
           set -euo pipefail
           ssh -i ~/.ssh/hanova_deploy -p "${SERVER_PORT:-22}" \
-            "$SERVER_USER@$SERVER_HOST" "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+            "$SERVER_USER@$SERVER_HOST" \
+            "DEPLOY_PATH='$DEPLOY_PATH' PUBLIC_PATH='$PUBLIC_PATH' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$DEPLOY_PATH"
 
@@ -93,11 +97,29 @@ jobs:
           npm ci
           npm run build
 
+          # CyberPanel keeps its document root on public_html. Publish only
+          # Laravel's public assets there; application code and .env remain
+          # outside the web root.
+          rsync -a --delete \
+            --exclude='.well-known/' \
+            --exclude='storage/' \
+            public/ "$PUBLIC_PATH/"
+
+          sed -i \
+            "s|__DIR__.'/../vendor/autoload.php'|'$DEPLOY_PATH/vendor/autoload.php'|g" \
+            "$PUBLIC_PATH/index.php"
+          sed -i \
+            "s|__DIR__.'/../bootstrap/app.php'|'$DEPLOY_PATH/bootstrap/app.php'|g" \
+            "$PUBLIC_PATH/index.php"
+
+          if [ ! -e "$PUBLIC_PATH/storage" ]; then
+            ln -s "$DEPLOY_PATH/storage/app/public" "$PUBLIC_PATH/storage"
+          fi
+
           php artisan down --retry=60 || true
           trap 'php artisan up || true' EXIT
 
           php artisan migrate --force
-          php artisan storage:link || true
           php artisan optimize:clear
           php artisan config:cache
           php artisan route:clear
