@@ -3,19 +3,8 @@
 /.codex/
 /.downloads/
 
-# Keep the WordPress installation local. Version only the Hanova theme and setup guide.
-/wordpress-clinic/*
-!/wordpress-clinic/.gitignore
-!/wordpress-clinic/LOCAL_SETUP.md
-!/wordpress-clinic/Dockerfile
-!/wordpress-clinic/docker/
-!/wordpress-clinic/docker/**
-!/wordpress-clinic/wp-content/
-/wordpress-clinic/wp-content/*
-!/wordpress-clinic/wp-content/themes/
-/wordpress-clinic/wp-content/themes/*
-!/wordpress-clinic/wp-content/themes/hanan-clinic/
-!/wordpress-clinic/wp-content/themes/hanan-clinic/**
+# WordPress is not part of the Hanova platform repository.
+/wordpress-clinic/
 
 # Operating system and editor files
 .DS_Store
