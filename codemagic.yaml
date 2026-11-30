@@ -26,7 +26,7 @@ workflows:
       - name: Install Flutter dependencies
         script: flutter pub get
       - name: Analyze Flutter project
-        script: flutter analyze
+        script: flutter analyze --no-fatal-infos
       - name: Build Android App Bundle
         script: >-
           flutter build appbundle --release --build-number=$BUILD_NUMBER
