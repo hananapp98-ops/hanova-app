@@ -36,6 +36,6 @@ workflows:
           flutter build apk --release --build-number=$BUILD_NUMBER
           --dart-define="API_BASE_URL=$API_BASE_URL"
     artifacts:
-      - build/app/outputs/bundle/release/*.aab
-      - build/app/outputs/flutter-apk/*.apk
+      - app/build/app/outputs/bundle/release/*.aab
+      - app/build/app/outputs/flutter-apk/*.apk
       - flutter_drive.log
