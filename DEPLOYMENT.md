@@ -19,7 +19,27 @@ Actions**:
 | `PUBLIC_PATH` | `/home/hanova-store.com/public_html` | Existing CyberPanel document root |
 
 Do not store Laravel environment values, database passwords, or third-party
-API keys in GitHub. Keep them in `$DEPLOY_PATH/.env` on the server.
+API keys in GitHub. Keep them in `$DEPLOY_PATH/shared/.env` on the server.
+
+## Release layout
+
+Production uses an atomic release layout:
+
+```text
+$DEPLOY_PATH/
+├── current -> releases/<run-id>-<attempt>
+├── releases/
+│   └── <run-id>-<attempt>/
+└── shared/
+    ├── .env
+    └── storage/
+```
+
+Every release links its `.env` and `storage` to `shared`. Deployments therefore
+cannot delete production configuration, logs, sessions, or uploaded files.
+The workflow keeps the current release and the two previous releases. On the
+first release-layout deployment, an existing `$DEPLOY_PATH/.env` and
+`$DEPLOY_PATH/storage` are copied into `shared` automatically.
 
 ## First deployment prerequisites
 
@@ -30,7 +50,7 @@ both deployment paths and be able to restart the Laravel queue through
 
 Before running the workflow for the first time:
 
-1. Create `$DEPLOY_PATH/.env` with the rotated production credentials.
+1. Create `$DEPLOY_PATH/shared/.env` with the rotated production credentials.
 2. Keep CyberPanel's document root set to
    `/home/hanova-store.com/public_html`; the workflow publishes only Laravel's
    public files there.
@@ -39,6 +59,7 @@ Before running the workflow for the first time:
 5. Run the workflow manually once from the GitHub Actions tab, or push a
    Laravel change to `main`.
 
-The workflow deliberately excludes `.env`, `storage`, `vendor`,
-`node_modules`, and `public/storage` from synchronization. Persistent uploads
-and server configuration therefore survive every deployment.
+The workflow uploads source code into a new directory below `releases`, links
+the shared environment and storage, builds and migrates the release, and then
+atomically switches `current`. CyberPanel's `public_html/storage` symlink also
+points to `$DEPLOY_PATH/shared/storage/app/public`.
