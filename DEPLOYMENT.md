@@ -43,8 +43,9 @@ first release-layout deployment, an existing `$DEPLOY_PATH/.env` and
 
 ## First deployment prerequisites
 
-The server must have PHP 8.3 or newer, Composer, Node.js with npm, rsync,
-OpenLiteSpeed, and a configured queue worker. The deployment user must own
+The server must have PHP 8.3 or newer, Composer, rsync, OpenLiteSpeed, and a
+configured queue worker. Frontend assets are built on the GitHub runner, so
+Node.js is not required on the production server. The deployment user must own
 both deployment paths and be able to restart the Laravel queue through
 `php artisan queue:restart`.
 
