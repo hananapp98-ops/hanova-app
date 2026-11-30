@@ -3,13 +3,23 @@
 use App\Models\Notification;
 use App\Models\PatientProgressPhoto;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Migrations\Migration;
+use Spatie\Permission\Guard;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        $staffIds = User::role(['admin', 'doctor'])->pluck('id');
+        $staffIds = User::query()
+            ->whereHas('roles', fn (Builder $roles) => $roles
+                ->where('guard_name', Guard::getDefaultName(User::class))
+                ->whereIn('name', ['admin', 'doctor']))
+            ->pluck('id');
+
+        if ($staffIds->isEmpty()) {
+            return;
+        }
 
         PatientProgressPhoto::query()
             ->where('status', 'pending')
