@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../store/presentation/pages/home_dashboard.dart';
 import '../../../store/presentation/pages/my_orders_screen.dart';
@@ -147,8 +148,12 @@ class _MainScreenState extends State<MainScreen> {
                 label: context.tr('home'),
               ),
               _HanovaNavItem(
-                icon: Icons.local_hospital_outlined,
-                activeIcon: Icons.local_hospital_rounded,
+                icon: AppVariant.isBeautyPlay
+                    ? Icons.spa_outlined
+                    : Icons.local_hospital_outlined,
+                activeIcon: AppVariant.isBeautyPlay
+                    ? Icons.spa_rounded
+                    : Icons.local_hospital_rounded,
                 label: context.tr('clinic'),
                 isLocked: !isAuthenticated,
               ),

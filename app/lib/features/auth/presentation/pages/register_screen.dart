@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/syrian_phone_number.dart';
 import '../../../../core/widgets/hanova_auth_shell.dart';
@@ -23,7 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  String _callingCode = '+963';
+  String _callingCode = AppVariant.isBeautyPlay ? '+971' : '+963';
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
   String _label(String ar, String en) => _isArabic ? ar : en;
@@ -136,7 +137,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ? '911111111'
                           : _label('رقم الموبايل', 'Phone number'),
                       prefixIcon: CountryCodePicker(
-                        initialSelection: 'SY',
+                        initialSelection: AppVariant.isBeautyPlay ? 'AE' : 'SY',
                         favorite: const ['SY', 'AE', 'SA', 'LB'],
                         showCountryOnly: false,
                         showOnlyCountryWhenClosed: false,
@@ -145,7 +146,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hintText: _label('ابحثي عن دولة', 'Search country'),
                         ),
                         onChanged: (country) => setState(
-                          () => _callingCode = country.dialCode ?? '+963',
+                          () => _callingCode =
+                              country.dialCode ??
+                              (AppVariant.isBeautyPlay ? '+971' : '+963'),
                         ),
                       ),
                       prefixIconConstraints: const BoxConstraints(

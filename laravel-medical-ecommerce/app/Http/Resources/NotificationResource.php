@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\BeautyCareCopy;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,8 +17,8 @@ class NotificationResource extends JsonResource
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
-            'title' => $translations[$lang]['title'] ?? $this->title,
-            'body' => $translations[$lang]['body'] ?? $this->body,
+            'title' => BeautyCareCopy::text($translations[$lang]['title'] ?? $this->title, $lang),
+            'body' => BeautyCareCopy::text($translations[$lang]['body'] ?? $this->body, $lang),
             'type' => $this->type ?? 'general',
             'data' => $this->data,
             'is_read' => (bool) $this->is_read,

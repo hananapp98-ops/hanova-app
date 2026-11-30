@@ -22,6 +22,10 @@ workflows:
         - hanova_upload_keystore
       vars:
         API_BASE_URL: https://hanova-store.com/api
+    cache:
+      cache_paths:
+        - $HOME/.pub-cache
+        - $HOME/.gradle/caches
     scripts:
       - name: Install Flutter dependencies
         script: flutter pub get
@@ -31,10 +35,12 @@ workflows:
         script: >-
           flutter build appbundle --release --build-number=$BUILD_NUMBER
           --dart-define="API_BASE_URL=$API_BASE_URL"
+          --dart-define=HANOVA_PLAY_BEAUTY=true
       - name: Build universal APK
         script: >-
           flutter build apk --release --build-number=$BUILD_NUMBER
           --dart-define="API_BASE_URL=$API_BASE_URL"
+          --dart-define=HANOVA_PLAY_BEAUTY=true
     artifacts:
       - app/build/app/outputs/bundle/release/*.aab
       - app/build/app/outputs/flutter-apk/*.apk

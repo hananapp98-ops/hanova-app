@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#a24a63">
-    <meta name="description" content="Hanova clinic, skincare products, appointments, and connected beauty care.">
+    <meta name="description" content="Hanova beauty and personal care, products, bookings, challenges, and connected shopping.">
     <title>Hanova | {{ $locale === 'ar' ? 'العناية التي تشبهك' : 'Care made personal' }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/hanova-mark.svg') }}">
     <link rel="preload" href="{{ asset('fonts/Tajawal-Regular.ttf') }}" as="font" type="font/ttf" crossorigin>
@@ -28,7 +28,7 @@
         <div class="container header-inner">
             <a class="brand" href="{{ route('site.home') }}" aria-label="Hanova">
                 <span class="brand-mark"><img src="{{ asset('images/hanova-mark.svg') }}" alt="" width="30" height="30"></span>
-                <span><strong>Hanova</strong><small>Beauty · Clinic · Care</small></span>
+                <span><strong>Hanova</strong><small>Beauty · Care · Store</small></span>
             </a>
 
             <nav class="site-nav" aria-label="{{ $isArabic ? 'التنقل الرئيسي' : 'Main navigation' }}">
@@ -57,7 +57,7 @@
             <div class="hero-copy reveal">
                 <span class="eyebrow">HANOVA CONNECTED CARE</span>
                 <h1>{{ $isArabic ? 'العناية التي' : 'Care that feels' }} <em>{{ $isArabic ? 'تشبهك.' : 'personal.' }}</em></h1>
-                <p>{{ $siteAbout }}</p>
+                <p>{{ $isArabic ? 'تجربة واحدة تجمع جلسات الجمال والعناية غير الطبية، الحجوزات، التحديات، ومنتجات العناية المختارة لتكون رحلتك أوضح وأسهل.' : 'One experience for non-medical beauty and personal-care sessions, bookings, challenges, and selected care products.' }}</p>
                 <div class="hero-actions">
                     <a class="button button-primary" href="#products">{{ $isArabic ? 'اكتشفي المنتجات' : 'Explore products' }}</a>
                     <a class="button button-ghost" href="#care">{{ $isArabic ? 'كيف تعمل Hanova؟' : 'How Hanova works' }}</a>
@@ -65,18 +65,18 @@
                 <div class="hero-metrics" aria-label="Platform metrics">
                     <span><strong>{{ $productCount }}+</strong>{{ $isArabic ? 'منتج عناية' : 'care products' }}</span>
                     <span><strong>{{ $concernCount }}+</strong>{{ $isArabic ? 'مجال اهتمام' : 'care concerns' }}</span>
-                    <span><strong>1</strong>{{ $isArabic ? 'ملف صحي متكامل' : 'connected profile' }}</span>
+                    <span><strong>1</strong>{{ $isArabic ? 'حساب موحّد للعناية' : 'connected care profile' }}</span>
                 </div>
             </div>
 
             <div class="hero-stage reveal reveal-delay">
                 <div class="stage-orbit orbit-one"></div>
                 <div class="stage-orbit orbit-two"></div>
-                <div class="hero-phone hero-phone-main"><img src="{{ asset('images/app-showcase/clinic.png') }}" alt="{{ $isArabic ? 'الصفحة الرئيسية في تطبيق Hanova' : 'Hanova app home screen' }}"></div>
-                <div class="hero-phone hero-phone-left"><img src="{{ asset('images/app-showcase/appointments.png') }}" alt="{{ $isArabic ? 'شاشة حجز موعد' : 'Appointment booking screen' }}"></div>
-                <div class="hero-phone hero-phone-right"><img src="{{ asset('images/app-showcase/orders.png') }}" alt="{{ $isArabic ? 'شاشة متابعة الطلبات' : 'Order tracking screen' }}"></div>
+                <div class="hero-phone hero-phone-main"><img src="{{ asset('images/app-showcase/clinic.jpg') }}" alt="{{ $isArabic ? 'الصفحة الرئيسية في تطبيق Hanova' : 'Hanova app home screen' }}"></div>
+                <div class="hero-phone hero-phone-left"><img src="{{ asset('images/app-showcase/appointments.jpg') }}" alt="{{ $isArabic ? 'شاشة رحلة العناية' : 'Care journey screen' }}"></div>
+                <div class="hero-phone hero-phone-right"><img src="{{ asset('images/app-showcase/orders.jpg') }}" alt="{{ $isArabic ? 'شاشة سلة المشتريات' : 'Shopping cart screen' }}"></div>
                 <div class="floating-note note-top"><span>✓</span>{{ $isArabic ? 'حجز مباشر من التطبيق' : 'Book directly in the app' }}</div>
-                <div class="floating-note note-bottom"><span>✦</span>{{ $isArabic ? 'العيادة والمتجر معك' : 'Clinic and store with you' }}</div>
+                <div class="floating-note note-bottom"><span>✦</span>{{ $isArabic ? 'العناية والمتجر معك' : 'Care and store with you' }}</div>
             </div>
         </section>
 
@@ -95,12 +95,12 @@
             <div class="section-heading">
                 <span>{{ $isArabic ? 'عناية مترابطة' : 'CONNECTED CARE' }}</span>
                 <h2>{{ $isArabic ? 'كل ما تحتاجينه، ضمن رحلة واحدة.' : 'Everything you need, in one clear journey.' }}</h2>
-                <p>{{ $siteGoal }}</p>
+                <p>{{ $isArabic ? 'اكتشفي المنتجات، احجزي جلسات العناية، تابعي طلباتك وتواصلي مع فريق Hanova ضمن تجربة واحدة.' : 'Discover products, book care sessions, follow orders, and connect with the Hanova team in one experience.' }}</p>
             </div>
             <div class="care-grid">
-                <article class="care-card featured"><span>01</span><div class="care-media"><img src="{{ asset('images/app-showcase/appointments.png') }}" alt="{{ $isArabic ? 'شاشة حجز المواعيد' : 'Appointment booking screen' }}" loading="lazy"></div><h3>{{ $isArabic ? 'العيادة والمواعيد' : 'Clinic & appointments' }}</h3><p>{{ $isArabic ? 'مواعيد حسب دوام الطبيبة والحجوزات الفعلية، مع متابعة نوع ومدة الجلسة.' : 'Real availability based on doctor schedules, bookings, visit type, and duration.' }}</p></article>
-                <article class="care-card"><span>02</span><div class="care-media"><img src="{{ asset('images/app-showcase/orders.png') }}" alt="{{ $isArabic ? 'شاشة متجر العناية' : 'Care store screen' }}" loading="lazy"></div><h3>{{ $isArabic ? 'متجر العناية' : 'Care store' }}</h3><p>{{ $isArabic ? 'منتجات مرتبطة بالمشكلات والتصنيفات والعروض التي تديرها العيادة.' : 'Products connected to concerns, categories, and clinic-managed offers.' }}</p></article>
-                <article class="care-card"><span>03</span><div class="care-media"><img src="{{ asset('images/app-showcase/challenges.png') }}" alt="{{ $isArabic ? 'شاشة المحادثة والمتابعة' : 'Chat and follow-up screen' }}" loading="lazy"></div><h3>{{ $isArabic ? 'المحادثة والمتابعة' : 'Chat & follow-up' }}</h3><p>{{ $isArabic ? 'تواصل مباشر مع فريق العيادة ومتابعة الطلبات والإشعارات من مكان واحد.' : 'Direct clinic chat, order tracking, and notifications in one place.' }}</p></article>
+                <article class="care-card featured"><span>01</span><div class="care-media"><img src="{{ asset('images/app-showcase/appointments.jpg') }}" alt="{{ $isArabic ? 'شاشة حجز جلسة عناية' : 'Care-session booking screen' }}" loading="lazy"></div><h3>{{ $isArabic ? 'جلسات العناية والحجوزات' : 'Care sessions & bookings' }}</h3><p>{{ $isArabic ? 'أوقات متاحة للحجز مع اختيار مجال العناية ونوع الجلسة ومدتها.' : 'Available booking times with care area, session type, and duration.' }}</p></article>
+                <article class="care-card"><span>02</span><div class="care-media"><img src="{{ asset('images/app-showcase/orders.jpg') }}" alt="{{ $isArabic ? 'شاشة متجر العناية' : 'Care store screen' }}" loading="lazy"></div><h3>{{ $isArabic ? 'متجر العناية' : 'Care store' }}</h3><p>{{ $isArabic ? 'منتجات مرتبة حسب مجالات الاهتمام والتصنيفات والعروض المختارة.' : 'Products organised by care interests, categories, and selected offers.' }}</p></article>
+                <article class="care-card"><span>03</span><div class="care-media"><img src="{{ asset('images/app-showcase/challenges.jpg') }}" alt="{{ $isArabic ? 'شاشة المحادثة والتحديات' : 'Chat and challenges screen' }}" loading="lazy"></div><h3>{{ $isArabic ? 'المحادثة والتحديات' : 'Chat & challenges' }}</h3><p>{{ $isArabic ? 'تواصل مباشر مع فريق Hanova ومتابعة التحديات والطلبات والإشعارات من مكان واحد.' : 'Direct Hanova team chat, challenges, order tracking, and notifications in one place.' }}</p></article>
             </div>
         </section>
 
@@ -109,21 +109,21 @@
                 <div class="showcase-copy scroll-reveal">
                     <span class="section-kicker">{{ $isArabic ? 'تطبيق واحد، رحلة كاملة' : 'ONE APP, ONE JOURNEY' }}</span>
                     <h2>{{ $isArabic ? 'من الحجز إلى المتابعة، كل شيء قريب منك.' : 'From booking to follow-up, everything stays close.' }}</h2>
-                    <p>{{ $isArabic ? 'اكتشفي المنتجات، احجزي موعدك، تابعي طلباتك وتواصلي مع العيادة من تجربة واحدة واضحة.' : 'Discover products, book appointments, follow orders, and reach the clinic through one clear experience.' }}</p>
+                    <p>{{ $isArabic ? 'اكتشفي المنتجات، احجزي جلسة عناية، تابعي طلباتك وتواصلي مع فريق Hanova من تجربة واحدة واضحة.' : 'Discover products, book care sessions, follow orders, and reach the Hanova team through one clear experience.' }}</p>
                     <div class="showcase-tabs" role="tablist" aria-label="{{ $isArabic ? 'شاشات التطبيق' : 'App screens' }}">
-                        <button class="showcase-tab is-active" type="button" data-screen="clinic" role="tab" aria-selected="true">{{ $isArabic ? 'العيادة' : 'Clinic' }}</button>
+                        <button class="showcase-tab is-active" type="button" data-screen="clinic" role="tab" aria-selected="true">{{ $isArabic ? 'العناية' : 'Care' }}</button>
                         <button class="showcase-tab" type="button" data-screen="appointments" role="tab" aria-selected="false">{{ $isArabic ? 'المواعيد' : 'Appointments' }}</button>
                         <button class="showcase-tab" type="button" data-screen="orders" role="tab" aria-selected="false">{{ $isArabic ? 'الطلبات' : 'Orders' }}</button>
                         <button class="showcase-tab" type="button" data-screen="challenges" role="tab" aria-selected="false">{{ $isArabic ? 'التحديات' : 'Challenges' }}</button>
                     </div>
                     <div class="showcase-detail" aria-live="polite">
-                        <strong data-showcase-title>{{ $isArabic ? 'كل خدمات العيادة في مكان واحد' : 'All clinic services in one place' }}</strong>
+                        <strong data-showcase-title>{{ $isArabic ? 'كل خدمات العناية في مكان واحد' : 'All care services in one place' }}</strong>
                         <span data-showcase-description>{{ $isArabic ? 'حجز، متابعة، محادثة وتحديات مصممة حول رحلتك.' : 'Booking, follow-up, chat, and challenges built around your journey.' }}</span>
                     </div>
                 </div>
                 <div class="showcase-device scroll-reveal">
                     <div class="showcase-glow"></div>
-                    <div class="device-shell"><img data-showcase-image src="{{ asset('images/app-showcase/clinic.png') }}" alt="{{ $isArabic ? 'شاشة العيادة في تطبيق Hanova' : 'Hanova clinic screen' }}"></div>
+                    <div class="device-shell"><img data-showcase-image src="{{ asset('images/app-showcase/clinic.jpg') }}" alt="{{ $isArabic ? 'شاشة العناية في تطبيق Hanova' : 'Hanova care screen' }}"></div>
                     <span class="device-chip chip-one">{{ $isArabic ? 'متابعة مباشرة' : 'Live follow-up' }}</span>
                     <span class="device-chip chip-two">{{ $isArabic ? 'بيانات متزامنة' : 'Always in sync' }}</span>
                 </div>
@@ -182,7 +182,7 @@
 
         <section class="journal-section container" id="journal">
             <div class="journal-card scroll-reveal">
-                <div><span class="section-kicker">HANOVA JOURNAL</span><h2>{{ $isArabic ? 'مساحة معرفة تنمو معك.' : 'A knowledge space that grows with you.' }}</h2><p>{{ $isArabic ? 'مقالات موثوقة من العيادة عن البشرة، العناية، الجلسات واختيار المنتجات.' : 'Trusted clinic articles about skin, care, treatments, and choosing products.' }}</p><a class="journal-link" href="{{ route('articles.index') }}">{{ $isArabic ? 'عرض كل المقالات' : 'View all articles' }} ←</a></div>
+                <div><span class="section-kicker">HANOVA JOURNAL</span><h2>{{ $isArabic ? 'مساحة معرفة تنمو معك.' : 'A knowledge space that grows with you.' }}</h2><p>{{ $isArabic ? 'مقالات من فريق Hanova عن روتين الجمال والعناية وتجارب المنتجات.' : 'Hanova articles about beauty routines, personal care, and product experiences.' }}</p><a class="journal-link" href="{{ route('articles.index') }}">{{ $isArabic ? 'عرض كل المقالات' : 'View all articles' }} ←</a></div>
                 <div class="journal-preview">@forelse($articles as $article)<a href="{{ route('articles.show', $article) }}"><span>{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><strong>{{ $isArabic ? $article->title_ar : $article->title_en }}</strong></a>@empty<article><span>01</span><strong>{{ $isArabic ? 'أضيفي أول مقال من لوحة الإدارة' : 'Add your first article from the dashboard' }}</strong></article>@endforelse</div>
             </div>
         </section>
@@ -195,7 +195,7 @@
 
     <footer class="site-footer">
         <div class="container">
-            <div class="brand footer-brand"><span class="brand-mark"><img src="{{ asset('images/hanova-mark.svg') }}" alt="" width="28" height="28"></span><span><strong>Hanova</strong><small>Beauty · Clinic · Care</small></span></div>
+            <div class="brand footer-brand"><span class="brand-mark"><img src="{{ asset('images/hanova-mark.svg') }}" alt="" width="28" height="28"></span><span><strong>Hanova</strong><small>Beauty · Care · Store</small></span></div>
             <p>© {{ date('Y') }} Hanova. {{ $isArabic ? 'جميع الحقوق محفوظة.' : 'All rights reserved.' }}</p>
         </div>
     </footer>

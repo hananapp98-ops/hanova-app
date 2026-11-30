@@ -1,7 +1,7 @@
 @extends('layouts.site')
 @php($isArabic = app()->getLocale() !== 'en')
 @section('title', $isArabic ? 'مقالات Hanova' : 'Hanova Journal')
-@section('description', $isArabic ? 'مقالات العيادة عن البشرة والعناية' : 'Clinic articles about skin and care')
+@section('description', $isArabic ? 'مقالات Hanova عن الجمال والعناية الشخصية' : 'Hanova articles about beauty and personal care')
 @section('content')
 <section class="articles-hero container"><span class="section-kicker">HANOVA JOURNAL</span><h1>{{ $isArabic ? 'معرفة موثوقة لعناية أوضح.' : 'Trusted knowledge for clearer care.' }}</h1><p>{{ $isArabic ? 'مقالات من فريق Hanova تساعدك على فهم بشرتك واختيار روتينك.' : 'Articles from Hanova to help you understand your skin and choose your routine.' }}</p></section>
 <section class="container articles-grid">

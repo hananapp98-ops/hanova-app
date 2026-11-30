@@ -6,14 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\OfferResource;
 use App\Http\Resources\ProductResource;
 use App\Models\AppSetting;
-use App\Models\Concern;
-use App\Models\Product;
 use App\Models\BeforeAfterStory;
 use App\Models\Challenge;
+use App\Models\Concern;
+use App\Models\Product;
 use App\Services\OfferService;
+use App\Support\BeautyCareCopy;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -33,7 +34,7 @@ class HomeController extends Controller
             ->get()
             ->map(fn (Concern $concern) => [
                 'id' => $concern->id,
-                'name' => $lang === 'en' ? $concern->name_en : $concern->name_ar,
+                'name' => BeautyCareCopy::text($lang === 'en' ? $concern->name_en : $concern->name_ar, $lang),
                 'slug' => $concern->slug,
                 'image' => $concern->image,
                 'type' => 'concern',
@@ -44,8 +45,8 @@ class HomeController extends Controller
         $beforeAfter = BeforeAfterStory::published()->orderBy('sort_order')->get()->map(
             fn (BeforeAfterStory $story) => [
                 'id' => $story->id,
-                'title' => $lang === 'en' ? $story->title_en : $story->title_ar,
-                'description' => $lang === 'en' ? $story->description_en : $story->description_ar,
+                'title' => BeautyCareCopy::text($lang === 'en' ? $story->title_en : $story->title_ar, $lang),
+                'description' => BeautyCareCopy::text($lang === 'en' ? $story->description_en : $story->description_ar, $lang),
                 'before_image' => url(Storage::url($story->before_image)),
                 'after_image' => url(Storage::url($story->after_image)),
             ],
@@ -62,8 +63,8 @@ class HomeController extends Controller
                 ->get()
                 ->map(fn (Challenge $challenge) => [
                     'id' => $challenge->id,
-                    'title' => $lang === 'en' ? $challenge->title_en : $challenge->title_ar,
-                    'description' => $lang === 'en' ? $challenge->description_en : $challenge->description_ar,
+                    'title' => BeautyCareCopy::text($lang === 'en' ? $challenge->title_en : $challenge->title_ar, $lang),
+                    'description' => BeautyCareCopy::text($lang === 'en' ? $challenge->description_en : $challenge->description_ar, $lang),
                     'image_url' => $challenge->image_path ? url(Storage::url($challenge->image_path)) : null,
                     'status' => $challenge->status,
                     'starts_at' => $challenge->starts_at?->toDateString(),
@@ -71,7 +72,7 @@ class HomeController extends Controller
                     'members_count' => (int) $challenge->members_count,
                     'max_members' => $challenge->max_members,
                     'doctor_name' => $challenge->doctor?->name,
-                    'reward_text' => $lang === 'en' ? $challenge->reward_text_en : $challenge->reward_text_ar,
+                    'reward_text' => BeautyCareCopy::text($lang === 'en' ? $challenge->reward_text_en : $challenge->reward_text_ar, $lang),
                 ])
                 ->values()
             : collect();

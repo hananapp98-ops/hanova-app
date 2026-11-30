@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../config/app_variant.dart';
 import '../settings/app_settings_cubit.dart';
 
 extension AppTranslate on BuildContext {
@@ -16,9 +17,130 @@ extension AppTranslate on BuildContext {
 
 class AppLocalizations {
   static String text(String key, String languageCode) {
+    if (AppVariant.isBeautyPlay) {
+      final beautyMap = _beautyPlayValues[languageCode];
+      final override = beautyMap?[key] ?? _beautyPlayValues['en']?[key];
+      if (override != null) return override;
+    }
     final map = _values[languageCode] ?? _values['ar']!;
     return map[key] ?? _values['en']![key] ?? key;
   }
+
+  static const Map<String, Map<String, String>> _beautyPlayValues = {
+    'en': {
+      'clinic': 'Care',
+      'guest_browsing_note':
+          'Create an account to order products and book beauty sessions.',
+      'skin_consultation': 'Beauty Care',
+      'shop_banner_copy':
+          'Choose what suits you from Hanova-selected care products.',
+      'clinic_banner_copy':
+          'Book an in-center or online beauty session at an available time.',
+      'clinic_pickup': 'Hanova center pickup',
+      'clinic_pickup_note':
+          'You can pick up your order from Hanova center when it is ready.',
+      'advance_payment_info':
+          'Upload the transfer receipt. Hanova will verify it before accepting the order.',
+      'my_clinic': 'My Care',
+      'clinic_care': 'Care Journey',
+      'clinic_care_note':
+          'Book beauty sessions, follow appointments, and chat with the Hanova care team.',
+      'medical_followup': 'Care Progress',
+      'followup_note':
+          'Your before/after photos and care-team notes appear here.',
+      'clinic_login_note':
+          'Please login to view appointments and your care journey.',
+      'clinic_support': 'Hanova Care Support',
+      'chat_login_note':
+          'Please login to chat with your beauty expert and the Hanova care team.',
+      'start_chat': 'Start a care chat',
+      'start_chat_note':
+          'Send your first message and the Hanova care team will reply.',
+      'attach_medical_file': 'Attach a skin or hair photo',
+      'medical_attachment': 'Care photo',
+      'call_patient': 'Call customer',
+      'open_whatsapp': 'Message customer on WhatsApp',
+      'bot_subtitle': 'Explore products and skin or hair care routines.',
+      'bot_welcome':
+          'Welcome to Hanova beauty assistant. Which care routine can we help you with today?',
+      'book_consultation': 'Book a Care Session',
+      'book_appointment': 'Book a Beauty Session',
+      'with_doctor_hanan': 'Hanan Asad',
+      'paid_appointment': 'Private care session',
+      'with_clinic_team': 'Hanova care team',
+      'appointment_type': 'Session Type',
+      'clinic_session': 'At Hanova Center',
+      'consultation_type': 'Routine Guidance',
+      'session_type': 'Care Session',
+      'consultation_subject': 'Care focus',
+      'login_required_appointment':
+          'Please login first to book your beauty session.',
+      'notifications_login_note':
+          'Login to see order updates, care messages, and offers.',
+      'order_confirmed_body':
+          'Your request has been sent to Hanova.\nWe will contact you shortly for confirmation.',
+      'help_intro':
+          'Find Hanova care answers or contact the support team directly.',
+      'beauty_photo_notice': 'For following your cosmetic-care results.',
+      'beauty_bot_safety_reply':
+          'I can help with general beauty-care routines and Hanova products. For concerns that need specialist assessment, please contact the appropriate licensed professional.',
+    },
+    'ar': {
+      'clinic': 'العناية',
+      'guest_browsing_note': 'أنشئي حساباً للطلب وحجز جلسات العناية الجمالية.',
+      'skin_consultation': 'عناية بالبشرة',
+      'shop_banner_copy':
+          'اختاري ما يناسبك من منتجات العناية المختارة من Hanova.',
+      'clinic_banner_copy':
+          'احجزي جلسة عناية داخل مركز Hanova أو أونلاين ضمن الأوقات المتاحة.',
+      'clinic_pickup': 'استلام من مركز Hanova',
+      'clinic_pickup_note':
+          'يمكنك استلام الطلب من مركز Hanova عندما يصبح جاهزاً.',
+      'advance_payment_info':
+          'ارفعي إشعار التحويل، وسيتحقق منه فريق Hanova قبل قبول الطلب.',
+      'my_clinic': 'عنايتي',
+      'clinic_care': 'رحلة العناية',
+      'clinic_care_note':
+          'احجزي جلسات العناية وتابعي مواعيدك وتواصلي مع فريق Hanova.',
+      'medical_followup': 'متابعة العناية',
+      'followup_note': 'صور قبل وبعد وملاحظات فريق العناية ستظهر هنا.',
+      'clinic_login_note':
+          'يرجى تسجيل الدخول لعرض المواعيد ومتابعة رحلة العناية.',
+      'clinic_support': 'دعم فريق Hanova',
+      'chat_login_note':
+          'يرجى تسجيل الدخول للتواصل مع خبيرة العناية وفريق Hanova.',
+      'start_chat': 'ابدئي محادثة العناية',
+      'start_chat_note': 'أرسلي رسالتك الأولى وسيقوم فريق Hanova بالرد.',
+      'attach_medical_file': 'إرفاق صورة للبشرة أو الشعر',
+      'medical_attachment': 'صورة عناية',
+      'call_patient': 'اتصال بالعميلة',
+      'open_whatsapp': 'مراسلة العميلة عبر واتساب',
+      'bot_subtitle': 'اكتشفي المنتجات وروتين العناية بالبشرة والشعر.',
+      'bot_welcome':
+          'أهلاً بك في مساعد Hanova للجمال. بأي روتين عناية يمكننا مساعدتك اليوم؟',
+      'book_consultation': 'احجزي جلسة عناية',
+      'book_appointment': 'حجز جلسة عناية',
+      'with_doctor_hanan': 'مع حنان أسد',
+      'paid_appointment': 'جلسة عناية خاصة',
+      'with_clinic_team': 'مع فريق Hanova',
+      'appointment_type': 'نوع الجلسة',
+      'clinic_session': 'في مركز Hanova',
+      'consultation_type': 'جلسة اختيار روتين',
+      'session_type': 'جلسة عناية',
+      'consultation_subject': 'مجال العناية',
+      'login_required_appointment':
+          'يرجى تسجيل الدخول أولاً لحجز جلسة العناية.',
+      'notifications_login_note':
+          'سجلي الدخول لمتابعة تحديثات الطلبات ورسائل فريق العناية والعروض.',
+      'order_confirmed_body':
+          'تم إرسال طلبك إلى Hanova.\nسنتواصل معك قريباً للتأكيد.',
+      'help_intro':
+          'اطلعي على إجابات فريق Hanova أو تواصلي مباشرة مع فريق الدعم.',
+      'beauty_photo_notice': 'لمتابعة نتائج العناية التجميلية الخاصة بك.',
+      'beauty_bot_safety_reply':
+          'يمكنني المساعدة بروتين العناية الجمالية العام ومنتجات Hanova. لأي مشكلة تحتاج تقييماً متخصصاً، يرجى التواصل مع المختص المرخّص المناسب.',
+    },
+  };
 
   static const Map<String, Map<String, String>> _values = {
     'en': {
@@ -96,8 +218,10 @@ class AppLocalizations {
       'before': 'Before',
       'after': 'After',
       'view_results': 'View results',
-      'before_after_home_copy': 'See selected real results shared with consent.',
-      'before_after_consent_copy': 'Share your result with us. Approved stories may receive a special discount.',
+      'before_after_home_copy':
+          'See selected real results shared with consent.',
+      'before_after_consent_copy':
+          'Share your result with us. Approved stories may receive a special discount.',
       'share_your_result': 'Share your result',
       'shopping_cart': 'Shopping Cart',
       'clear': 'Clear',
@@ -356,8 +480,10 @@ class AppLocalizations {
       'before': 'قبل',
       'after': 'بعد',
       'view_results': 'شاهدي النتائج',
-      'before_after_home_copy': 'شاهدي بعض النتائج الحقيقية المنشورة بموافقة صاحباتها.',
-      'before_after_consent_copy': 'شاركي نتيجتك معنا، وقد تحصل الحالات المقبولة للنشر على خصم مميز.',
+      'before_after_home_copy':
+          'شاهدي بعض النتائج الحقيقية المنشورة بموافقة صاحباتها.',
+      'before_after_consent_copy':
+          'شاركي نتيجتك معنا، وقد تحصل الحالات المقبولة للنشر على خصم مميز.',
       'share_your_result': 'شاركي نتيجتك معنا',
       'shopping_cart': 'سلة المشتريات',
       'clear': 'تفريغ',

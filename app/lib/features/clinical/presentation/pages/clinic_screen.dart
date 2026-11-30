@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../../../../core/config/app_variant.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/notifications/push_notification_service.dart';
@@ -579,7 +581,9 @@ class _ClinicScreenState extends State<ClinicScreen>
                 _formatTime(context, appointment.appointmentDate),
               ),
               _appointmentDetailRow(
-                Icons.medical_services_outlined,
+                AppVariant.isBeautyPlay
+                    ? Icons.spa_outlined
+                    : Icons.medical_services_outlined,
                 _appointmentTypeLabel(appointment.appointmentType),
               ),
               _appointmentDetailRow(
@@ -598,7 +602,9 @@ class _ClinicScreenState extends State<ClinicScreen>
                   },
                   icon: const Icon(Icons.chat_bubble_outline_rounded),
                   label: Text(
-                    _clinicText('بدء الاستشارة', 'Start consultation'),
+                    AppVariant.isBeautyPlay
+                        ? _clinicText('بدء محادثة العناية', 'Start care chat')
+                        : _clinicText('بدء الاستشارة', 'Start consultation'),
                   ),
                 ),
               ],
@@ -661,9 +667,15 @@ class _ClinicScreenState extends State<ClinicScreen>
   );
 
   String _appointmentTypeLabel(String type) => switch (type.toLowerCase()) {
-    'consultation' => _clinicText('استشارة', 'Consultation'),
+    'consultation' =>
+      AppVariant.isBeautyPlay
+          ? _clinicText('جلسة اختيار روتين', 'Routine guidance')
+          : _clinicText('استشارة', 'Consultation'),
     'session' => _clinicText('جلسة عناية', 'Care session'),
-    _ => _clinicText('علاج', 'Treatment'),
+    _ =>
+      AppVariant.isBeautyPlay
+          ? _clinicText('جلسة عناية', 'Care session')
+          : _clinicText('علاج', 'Treatment'),
   };
 
   Future<void> _confirmCancelAppointment(

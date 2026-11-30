@@ -29,22 +29,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const screenContent = {
         clinic: {
-            image: '/images/app-showcase/clinic.png',
-            ar: ['كل خدمات العيادة في مكان واحد', 'حجز، متابعة، محادثة وتحديات مصممة حول رحلتك.'],
-            en: ['All clinic services in one place', 'Booking, follow-up, chat, and challenges built around your journey.'],
+            image: '/images/app-showcase/clinic.jpg',
+            ar: ['كل خدمات العناية في مكان واحد', 'حجز جلسات العناية، محادثة وتحديات مصممة حول تجربتك.'],
+            en: ['All care services in one place', 'Care-session booking, chat, and challenges built around your experience.'],
         },
         appointments: {
-            image: '/images/app-showcase/appointments.png',
+            image: '/images/app-showcase/appointments.jpg',
             ar: ['مواعيد فعلية بلا تخمين', 'اختاري نوع الاستشارة وشاهدي الأوقات المتاحة مباشرة.'],
             en: ['Real availability, no guessing', 'Choose the consultation type and see live available times.'],
         },
         orders: {
-            image: '/images/app-showcase/orders.png',
+            image: '/images/app-showcase/orders.jpg',
             ar: ['طلبات أسهل في المتابعة', 'تفاصيل أخف، حالات واضحة وكل طلب في مكانه.'],
             en: ['Orders that are easier to follow', 'Lighter details, clear statuses, and every order in its place.'],
         },
         challenges: {
-            image: '/images/app-showcase/challenges.png',
+            image: '/images/app-showcase/challenges.jpg',
             ar: ['عناية تتحول إلى عادة', 'مهام أسبوعية، متابعة ومحادثة جماعية داعمة.'],
             en: ['Care that becomes a habit', 'Weekly tasks, progress tracking, and supportive group chat.'],
         },

@@ -26,7 +26,7 @@
     <p>بعد التحقق، نحذف الحساب ورموز الدخول والإشعارات والبيانات الشخصية والمحتوى المرتبط به، أو نفصل هويته عندما يكون الحذف المباشر غير ممكن تقنياً. سنزيل أيضاً أي صور متابعة منشورة مرتبطة بموافقتك.</p>
 
     <h2>ما الذي قد نحتفظ به؟</h2>
-    <p>قد نحتفظ بالحد الأدنى من سجلات الطلبات أو الفواتير أو السجلات الطبية عندما تفرض القوانين أو الالتزامات المهنية ذلك. تُقيد هذه السجلات ولا تُستخدم للتسويق.</p>
+    <p>قد نحتفظ بالحد الأدنى من سجلات الطلبات أو الفواتير أو مكافحة الاحتيال عندما تفرض القوانين أو الالتزامات المالية ذلك. تُقيد هذه السجلات ولا تُستخدم للتسويق.</p>
 
     <h2>المدة</h2>
     <p>نعالج الطلب عادةً خلال 30 يوماً من إتمام التحقق، ونؤكد لك عند اكتمال الإجراء.</p>
@@ -39,7 +39,7 @@
     <section data-language="en" lang="en">
         <h2>Delete your Hanova account</h2>
         <p>Email <a href="mailto:Beautypharmaa@gmail.com?subject=Hanova%20Account%20Deletion%20Request">Beautypharmaa@gmail.com</a> with the subject <strong>Hanova Account Deletion Request</strong> and include the phone number associated with the account. Never send your password or OTP. We will verify ownership before deletion.</p>
-        <p>After verification, we delete or de-identify the account, authentication and notification tokens, personal data, user content, and related published progress photos. Limited medical, order, invoice, fraud-prevention, or legal records may be retained where required by law or professional obligations. Requests are normally completed within 30 days after verification.</p>
+        <p>After verification, we delete or de-identify the account, authentication and notification tokens, personal data, user content, and related published progress photos. Limited order, invoice, fraud-prevention, or legal records may be retained where required by law or financial obligations. Requests are normally completed within 30 days after verification.</p>
     </section>
 </article>
 @endsection

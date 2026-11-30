@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_error_message.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -61,6 +62,21 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         }
 
         final product = snapshot.data!;
+        if (AppVariant.isBeautyPlay && product.catalogType == 'nutrition') {
+          final ar = Localizations.localeOf(context).languageCode == 'ar';
+          return Scaffold(
+            appBar: AppBar(leading: const HanovaBackButton()),
+            body: HanovaStateView(
+              icon: Icons.spa_outlined,
+              title: ar
+                  ? 'غير متاح في هذه النسخة'
+                  : 'Not available in this edition',
+              message: ar
+                  ? 'تصفحي منتجات وجلسات العناية المتاحة.'
+                  : 'Browse the available beauty care products and sessions.',
+            ),
+          );
+        }
         return Scaffold(
           backgroundColor: AppColors.background,
           body: SafeArea(
@@ -74,160 +90,161 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  product.name,
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  product.unit?.isNotEmpty == true
-                                      ? product.unit!
-                                      : _detailLabel('premium_product'),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              CurrencyFormatter.dual(
-                                product.priceSyp,
-                                product.priceUsd,
-                                languageCode: Localizations.localeOf(
-                                  context,
-                                ).languageCode,
-                              ),
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      _buildRatingCard(product),
-                      const SizedBox(height: 26),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: AppColors.divider),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              _detailLabel('description'),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    product.name,
+                                    style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    product.unit?.isNotEmpty == true
+                                        ? product.unit!
+                                        : _detailLabel('premium_product'),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            ...[
-                                  ('usage', product.usage),
-                                  ('suitable_for', product.suitableFor),
-                                  (
-                                    'active_ingredients',
-                                    product.activeIngredients,
-                                  ),
-                                  ('warnings', product.warnings),
-                                ]
-                                .where(
-                                  (item) => item.$2?.trim().isNotEmpty == true,
-                                )
-                                .expand(
-                                  (item) => [
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      _detailLabel(item.$1),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      item.$2!,
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                        height: 1.5,
-                                      ),
-                                    ),
-                                  ],
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryLight,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                CurrencyFormatter.dual(
+                                  product.priceSyp,
+                                  product.priceUsd,
+                                  languageCode: Localizations.localeOf(
+                                    context,
+                                  ).languageCode,
                                 ),
-                            const SizedBox(height: 10),
-                            Text(
-                              product.description ??
-                                  _detailLabel('no_description'),
-                              style: const TextStyle(
-                                fontSize: 15,
-                                color: AppColors.textSecondary,
-                                height: 1.6,
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                final uri = Uri(
-                                  path: '/bot',
-                                  queryParameters: {
-                                    'product_name': product.name,
-                                    if (product.botDescription.isNotEmpty)
-                                      'product_description':
-                                          product.botDescription,
-                                  },
-                                );
-                                context.push(uri.toString());
-                              },
-                              icon: const Icon(Icons.smart_toy_outlined),
-                              label: Text(_detailLabel('ask_bot')),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(double.infinity, 52),
-                                side: const BorderSide(
-                                  color: AppColors.primary,
+                        const SizedBox(height: 14),
+                        _buildRatingCard(product),
+                        const SizedBox(height: 26),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: AppColors.divider),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _detailLabel('description'),
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                              ),
+                              ...[
+                                    ('usage', product.usage),
+                                    ('suitable_for', product.suitableFor),
+                                    (
+                                      'active_ingredients',
+                                      product.activeIngredients,
+                                    ),
+                                    ('warnings', product.warnings),
+                                  ]
+                                  .where(
+                                    (item) =>
+                                        item.$2?.trim().isNotEmpty == true,
+                                  )
+                                  .expand(
+                                    (item) => [
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        _detailLabel(item.$1),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        item.$2!,
+                                        style: const TextStyle(
+                                          color: AppColors.textSecondary,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                              const SizedBox(height: 10),
+                              Text(
+                                product.description ??
+                                    _detailLabel('no_description'),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.textSecondary,
+                                  height: 1.6,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  final uri = Uri(
+                                    path: '/bot',
+                                    queryParameters: {
+                                      'product_name': product.name,
+                                      if (product.botDescription.isNotEmpty)
+                                        'product_description':
+                                            product.botDescription,
+                                    },
+                                  );
+                                  context.push(uri.toString());
+                                },
+                                icon: const Icon(Icons.smart_toy_outlined),
+                                label: Text(_detailLabel('ask_bot')),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(double.infinity, 52),
+                                  side: const BorderSide(
+                                    color: AppColors.primary,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 40),
+                          ],
+                        ),
+                        const SizedBox(height: 40),
                       ],
                     ),
                   ),
@@ -303,10 +320,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   Widget _buildBottomBar(ProductModel product) {
-    final isBookable = const [
-      'session',
-      'nutrition',
-    ].contains(product.catalogType);
+    final isBookable =
+        product.catalogType == 'session' ||
+        (!AppVariant.isBeautyPlay && product.catalogType == 'nutrition');
     final canAdd = !product.tracksInventory || product.isInStock;
     final canIncrease = !product.tracksInventory || _quantity < product.stock;
 

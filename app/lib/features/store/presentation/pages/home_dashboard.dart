@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -32,6 +33,36 @@ class HomeDashboard extends StatefulWidget {
 
 class _HomeDashboardState extends State<HomeDashboard>
     with WidgetsBindingObserver {
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
+
+  String _beautyAboutTitle(HomeDataModel? data) {
+    if (AppVariant.isBeautyPlay) {
+      return _isArabic ? 'نبذة عن Hanova' : 'About Hanova';
+    }
+    return data?.aboutTitle ?? 'Hanova';
+  }
+
+  String? _beautyAboutDescription(HomeDataModel? data) {
+    if (AppVariant.isBeautyPlay) {
+      return _isArabic
+          ? 'تجربة واحدة تجمع منتجات العناية، جلسات الجمال والمواعيد لتكون رحلتك أوضح وأسهل.'
+          : 'One place for selected care products, beauty sessions, and easy booking.';
+    }
+    return data?.aboutDescription?.trim();
+  }
+
+  String _beautyCategoryLabel(CategoryModel category) {
+    if (!AppVariant.isBeautyPlay) return category.name;
+    final value = '${category.slug ?? ''} ${category.name}'.toLowerCase();
+    if (value.contains('hormon') || value.contains('هرمون')) {
+      return _isArabic ? 'توازن البشرة' : 'Skin balance';
+    }
+    if (value.contains('acne') || value.contains('حب الشباب')) {
+      return _isArabic ? 'صفاء البشرة' : 'Clear skin';
+    }
+    return category.name;
+  }
+
   String? _selectedConcernSlug;
   String? _selectedCatalogType = 'product';
   final TextEditingController _searchController = TextEditingController();
@@ -282,8 +313,9 @@ class _HomeDashboardState extends State<HomeDashboard>
                         FutureBuilder<HomeDataModel>(
                           future: _homeFuture,
                           builder: (context, snapshot) {
-                            final description = snapshot.data?.aboutDescription
-                                ?.trim();
+                            final description = _beautyAboutDescription(
+                              snapshot.data,
+                            );
                             if (description == null || description.isEmpty) {
                               return const SizedBox.shrink();
                             }
@@ -304,8 +336,7 @@ class _HomeDashboardState extends State<HomeDashboard>
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            snapshot.data?.aboutTitle ??
-                                                'Hanova',
+                                            _beautyAboutTitle(snapshot.data),
                                             style: const TextStyle(
                                               fontSize: 17,
                                               fontWeight: FontWeight.w800,
@@ -407,10 +438,11 @@ class _HomeDashboardState extends State<HomeDashboard>
                           FutureBuilder<HomeDataModel>(
                             future: _homeFuture,
                             builder: (context, snapshot) => Text(
-                              snapshot.data?.consultationTitle
-                                          ?.trim()
-                                          .isNotEmpty ==
-                                      true
+                              !AppVariant.isBeautyPlay &&
+                                      snapshot.data?.consultationTitle
+                                              ?.trim()
+                                              .isNotEmpty ==
+                                          true
                                   ? snapshot.data!.consultationTitle!
                                   : context.tr('skin_consultation'),
                               maxLines: 1,
@@ -510,8 +542,12 @@ class _HomeDashboardState extends State<HomeDashboard>
                           : 'Track your care progress'),
                 description:
                     Localizations.localeOf(context).languageCode == 'ar'
-                    ? 'ارفعي صور المتابعة لتراجعها العيادة وقد تحصلي على خصم لطلبك القادم.'
-                    : 'Upload progress photos for clinic review and a possible discount on your next order.',
+                    ? (AppVariant.isBeautyPlay
+                          ? 'ارفعي صور رحلة العناية ليراجعها فريق Hanova وقد تحصلي على خصم لطلبك القادم.'
+                          : 'ارفعي صور المتابعة لتراجعها العيادة وقد تحصلي على خصم لطلبك القادم.')
+                    : (AppVariant.isBeautyPlay
+                          ? 'Share your care-journey photos with Hanova and you may receive a discount on your next order.'
+                          : 'Upload progress photos for clinic review and a possible discount on your next order.'),
                 actionLabel: isAuthenticated
                     ? (Localizations.localeOf(context).languageCode == 'ar'
                           ? 'رفع الصور'
@@ -563,12 +599,17 @@ class _HomeDashboardState extends State<HomeDashboard>
               ),
               _BannerSlideData(
                 title:
-                    snapshot.data?.consultationTitle?.trim().isNotEmpty == true
+                    !AppVariant.isBeautyPlay &&
+                        snapshot.data?.consultationTitle?.trim().isNotEmpty ==
+                            true
                     ? snapshot.data!.consultationTitle!
                     : context.tr('skin_consultation'),
                 description:
-                    snapshot.data?.consultationDescription?.trim().isNotEmpty ==
-                        true
+                    !AppVariant.isBeautyPlay &&
+                        snapshot.data?.consultationDescription
+                                ?.trim()
+                                .isNotEmpty ==
+                            true
                     ? snapshot.data!.consultationDescription!
                     : context.tr('clinic_banner_copy'),
                 actionLabel: isAuthenticated
@@ -706,7 +747,7 @@ class _HomeDashboardState extends State<HomeDashboard>
                         );
                       },
                       child: _CategoryChip(
-                        label: category.name,
+                        label: _beautyCategoryLabel(category),
                         isSelected: isSelected,
                         icon: _categoryIcon(filterValue),
                       ),
@@ -752,7 +793,7 @@ class _HomeDashboardState extends State<HomeDashboard>
       ('product', context.tr('care_products')),
       ('bundle', context.tr('bundles')),
       ('session', context.tr('care_sessions')),
-      ('nutrition', context.tr('nutrition')),
+      if (!AppVariant.isBeautyPlay) ('nutrition', context.tr('nutrition')),
     ];
 
     return SizedBox(
@@ -854,8 +895,10 @@ class _HomeDashboardState extends State<HomeDashboard>
           final visibleProducts = state.products
               .where(
                 (product) =>
-                    _selectedCatalogType == null ||
-                    product.catalogType == _selectedCatalogType,
+                    (!AppVariant.isBeautyPlay ||
+                        product.catalogType != 'nutrition') &&
+                    (_selectedCatalogType == null ||
+                        product.catalogType == _selectedCatalogType),
               )
               .toList(growable: false);
 

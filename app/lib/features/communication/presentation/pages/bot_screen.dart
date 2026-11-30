@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hanova_ui.dart';
@@ -247,7 +248,10 @@ class _BotScreenState extends State<BotScreen> {
                       bottomRight: Radius.circular(16),
                     ),
                   ),
-                  child: Text(msg.text, style: const TextStyle(height: 1.5)),
+                  child: Text(
+                    _safeBotText(msg.text),
+                    style: const TextStyle(height: 1.5),
+                  ),
                 ),
                 if (msg.options != null && msg.options!.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -339,6 +343,31 @@ class _BotScreenState extends State<BotScreen> {
     }
 
     return 'Ask the bot about $productName or whether it fits your concern.';
+  }
+
+  String _safeBotText(String text) {
+    if (!AppVariant.isBeautyPlay) return text;
+
+    final normalized = text.toLowerCase();
+    const medicalTerms = <String>[
+      'diagnos',
+      'prescription',
+      'medication',
+      'medicine',
+      'medical treatment',
+      'doctor',
+      'تشخيص',
+      'دواء',
+      'أدوية',
+      'وصفة طبية',
+      'علاج طبي',
+      'طبيبة',
+      'طبيب',
+    ];
+    if (medicalTerms.any(normalized.contains)) {
+      return context.tr('beauty_bot_safety_reply');
+    }
+    return text;
   }
 
   String _defaultHeader() {

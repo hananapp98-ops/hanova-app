@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/syrian_phone_number.dart';
 import '../../../../core/widgets/hanova_auth_shell.dart';
@@ -23,7 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _submitted = false;
-  String _callingCode = '+963';
+  String _callingCode = AppVariant.isBeautyPlay ? '+971' : '+963';
 
   bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
   String _label(String ar, String en) => _isArabic ? ar : en;
@@ -42,7 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final rawIdentifier = _phoneController.text.trim();
     final identifier = rawIdentifier.contains('@')
         ? rawIdentifier.toLowerCase()
-        : SyrianPhoneNumber.tryInternational(rawIdentifier, callingCode: _callingCode);
+        : SyrianPhoneNumber.tryInternational(
+            rawIdentifier,
+            callingCode: _callingCode,
+          );
     if (identifier == null) return;
 
     FocusScope.of(context).unfocus();
@@ -132,7 +136,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ],
-                  HanovaFieldLabel(_label('رقم الموبايل أو البريد الإلكتروني', 'Phone number or email')),
+                  HanovaFieldLabel(
+                    _label(
+                      'رقم الموبايل أو البريد الإلكتروني',
+                      'Phone number or email',
+                    ),
+                  ),
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: TextFormField(
@@ -149,22 +158,20 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Phone number or email',
                         ),
                         prefixIcon: CountryCodePicker(
-                          initialSelection: 'SY',
+                          initialSelection: AppVariant.isBeautyPlay
+                              ? 'AE'
+                              : 'SY',
                           favorite: const ['SY', 'AE', 'SA', 'LB'],
                           showCountryOnly: false,
                           showOnlyCountryWhenClosed: false,
-                          headerText: _label(
-                            'اختاري الدولة',
-                            'Select country',
-                          ),
+                          headerText: _label('اختاري الدولة', 'Select country'),
                           searchDecoration: InputDecoration(
-                            hintText: _label(
-                              'ابحثي عن دولة',
-                              'Search country',
-                            ),
+                            hintText: _label('ابحثي عن دولة', 'Search country'),
                           ),
                           onChanged: (country) => setState(
-                            () => _callingCode = country.dialCode ?? '+963',
+                            () => _callingCode =
+                                country.dialCode ??
+                                (AppVariant.isBeautyPlay ? '+971' : '+963'),
                           ),
                         ),
                         prefixIconConstraints: const BoxConstraints(
@@ -173,10 +180,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       validator: (value) {
                         final raw = value?.trim() ?? '';
-                        final isEmail = raw.contains('@') &&
-                            RegExp(
-                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                            ).hasMatch(raw);
+                        final isEmail =
+                            raw.contains('@') &&
+                            RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(raw);
                         if (!isEmail &&
                             SyrianPhoneNumber.tryInternational(
                                   raw,

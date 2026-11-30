@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/dio_client.dart';
@@ -102,6 +103,38 @@ class ChallengeModel {
           : null,
     );
   }
+}
+
+String _beautyChallengeCopy(String value, {required bool arabic}) {
+  if (!AppVariant.isBeautyPlay || value.trim().isEmpty) return value;
+  var result = value;
+  if (arabic) {
+    const replacements = <String, String>{
+      'الدكتورة': 'فريق Hanova',
+      'الطبيبة': 'خبيرة العناية',
+      'العيادة': 'مركز Hanova',
+      'حب الشباب': 'صفاء البشرة',
+      'الحبوب': 'الشوائب',
+      'علاج': 'روتين عناية',
+      'تشخيص': 'تقييم روتين العناية',
+    };
+    replacements.forEach((from, to) => result = result.replaceAll(from, to));
+  } else {
+    const replacements = <String, String>{
+      'doctor': 'Hanova care team',
+      'Doctor': 'Hanova care team',
+      'clinic': 'Hanova center',
+      'Clinic': 'Hanova center',
+      'acne': 'clear-skin care',
+      'Acne': 'Clear-skin care',
+      'pimples': 'blemishes',
+      'treatment': 'care routine',
+      'Treatment': 'Care routine',
+      'diagnosis': 'routine review',
+    };
+    replacements.forEach((from, to) => result = result.replaceAll(from, to));
+  }
+  return result;
 }
 
 class ChallengesScreen extends StatefulWidget {
@@ -250,16 +283,22 @@ class _ChallengeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = ar
-        ? challenge.titleAr
-        : (challenge.titleEn?.isNotEmpty == true
-              ? challenge.titleEn!
-              : challenge.titleAr);
-    final description = ar
-        ? challenge.descriptionAr
-        : (challenge.descriptionEn?.isNotEmpty == true
-              ? challenge.descriptionEn!
-              : challenge.descriptionAr);
+    final title = _beautyChallengeCopy(
+      ar
+          ? challenge.titleAr
+          : (challenge.titleEn?.isNotEmpty == true
+                ? challenge.titleEn!
+                : challenge.titleAr),
+      arabic: ar,
+    );
+    final description = _beautyChallengeCopy(
+      ar
+          ? challenge.descriptionAr
+          : (challenge.descriptionEn?.isNotEmpty == true
+                ? challenge.descriptionEn!
+                : challenge.descriptionAr),
+      arabic: ar,
+    );
     return InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: onOpen,
@@ -320,8 +359,12 @@ class _ChallengeCard extends StatelessWidget {
                       ),
                       if (challenge.doctorName != null)
                         _meta(
-                          Icons.medical_services_outlined,
-                          challenge.doctorName!,
+                          AppVariant.isBeautyPlay
+                              ? Icons.auto_awesome_outlined
+                              : Icons.medical_services_outlined,
+                          AppVariant.isBeautyPlay
+                              ? (ar ? 'فريق Hanova' : 'Hanova care team')
+                              : challenge.doctorName!,
                         ),
                       if (challenge.endsAt != null)
                         _meta(Icons.event_outlined, challenge.endsAt!),
@@ -568,8 +611,12 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
                   const SizedBox(height: 10),
                   Text(
                     ar
-                        ? 'يُراجع الطلب من الدكتورة قبل فتح الغروب والمهام.'
-                        : 'The doctor reviews your application before group and task access.',
+                        ? (AppVariant.isBeautyPlay
+                              ? 'يراجع فريق Hanova الطلب قبل فتح المجموعة والمهام.'
+                              : 'يُراجع الطلب من الدكتورة قبل فتح الغروب والمهام.')
+                        : (AppVariant.isBeautyPlay
+                              ? 'The Hanova team reviews your application before group and task access.'
+                              : 'The doctor reviews your application before group and task access.'),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -643,28 +690,30 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    initialValue: healthNotes,
-                    minLines: 2,
-                    maxLines: 4,
-                    onChanged: (value) => healthNotes = value,
-                    decoration: InputDecoration(
-                      labelText: ar
-                          ? 'ملاحظات صحية أو أدوية (اختياري)'
-                          : 'Health notes or medication (optional)',
+                  if (!AppVariant.isBeautyPlay) ...[
+                    TextFormField(
+                      initialValue: healthNotes,
+                      minLines: 2,
+                      maxLines: 4,
+                      onChanged: (value) => healthNotes = value,
+                      decoration: InputDecoration(
+                        labelText: ar
+                            ? 'ملاحظات صحية أو أدوية (اختياري)'
+                            : 'Health notes or medication (optional)',
+                      ),
                     ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: usesTreatment,
-                    onChanged: (value) =>
-                        setSheetState(() => usesTreatment = value),
-                    title: Text(
-                      ar
-                          ? 'أستخدم علاجاً حالياً'
-                          : 'I currently use a treatment',
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: usesTreatment,
+                      onChanged: (value) =>
+                          setSheetState(() => usesTreatment = value),
+                      title: Text(
+                        ar
+                            ? 'أستخدم علاجاً حالياً'
+                            : 'I currently use a treatment',
+                      ),
                     ),
-                  ),
+                  ],
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: willingToUseProducts,
@@ -672,8 +721,12 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
                         setSheetState(() => willingToUseProducts = value),
                     title: Text(
                       ar
-                          ? 'مستعدة لاستخدام المنتجات المقترحة من العيادة'
-                          : 'I am willing to use recommended clinic products',
+                          ? (AppVariant.isBeautyPlay
+                                ? 'مستعدة لاستخدام منتجات العناية المقترحة'
+                                : 'مستعدة لاستخدام المنتجات المقترحة من العيادة')
+                          : (AppVariant.isBeautyPlay
+                                ? 'I am willing to use the suggested care products'
+                                : 'I am willing to use recommended clinic products'),
                     ),
                   ),
                   if (submitted && !willingToUseProducts)
@@ -927,22 +980,29 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
                   ar ? 'الحالة الاجتماعية' : 'Marital status',
                   maritalStatus,
                 ),
-                _applicationDetailRow(
-                  ar ? 'تستخدم علاجاً' : 'Uses treatment',
-                  application['uses_treatment'] == true
-                      ? (ar ? 'نعم' : 'Yes')
-                      : (ar ? 'لا' : 'No'),
-                ),
-                if (application['health_notes']?.toString().trim().isNotEmpty ==
-                    true)
+                if (!AppVariant.isBeautyPlay) ...[
                   _applicationDetailRow(
-                    ar ? 'الملاحظات الصحية' : 'Health notes',
-                    application['health_notes'].toString(),
+                    ar ? 'تستخدم علاجاً' : 'Uses treatment',
+                    application['uses_treatment'] == true
+                        ? (ar ? 'نعم' : 'Yes')
+                        : (ar ? 'لا' : 'No'),
                   ),
+                  if (application['health_notes']
+                          ?.toString()
+                          .trim()
+                          .isNotEmpty ==
+                      true)
+                    _applicationDetailRow(
+                      ar ? 'الملاحظات الصحية' : 'Health notes',
+                      application['health_notes'].toString(),
+                    ),
+                ],
                 if (application['review_note']?.toString().trim().isNotEmpty ==
                     true)
                   _applicationDetailRow(
-                    ar ? 'ملاحظة الدكتورة' : 'Doctor note',
+                    AppVariant.isBeautyPlay
+                        ? (ar ? 'ملاحظة فريق Hanova' : 'Hanova team note')
+                        : (ar ? 'ملاحظة الدكتورة' : 'Doctor note'),
                     application['review_note'].toString(),
                   ),
                 if (photoUrl?.isNotEmpty == true) ...[
@@ -1157,17 +1217,19 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
   Future<void> _pickAttachment() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const [
-        'jpg',
-        'jpeg',
-        'png',
-        'webp',
-        'pdf',
-        'mp3',
-        'm4a',
-        'aac',
-        'wav',
-      ],
+      allowedExtensions: AppVariant.isBeautyPlay
+          ? const ['jpg', 'jpeg', 'png', 'webp']
+          : const [
+              'jpg',
+              'jpeg',
+              'png',
+              'webp',
+              'pdf',
+              'mp3',
+              'm4a',
+              'aac',
+              'wav',
+            ],
     );
     final path = result?.files.single.path;
     if (path != null) await _send(attachmentPath: path);
@@ -1179,11 +1241,14 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
     final challenge = _challenge;
     final title = challenge == null
         ? (ar ? 'التحدي' : 'Challenge')
-        : (ar
-              ? challenge.titleAr
-              : (challenge.titleEn?.isNotEmpty == true
-                    ? challenge.titleEn!
-                    : challenge.titleAr));
+        : _beautyChallengeCopy(
+            ar
+                ? challenge.titleAr
+                : (challenge.titleEn?.isNotEmpty == true
+                      ? challenge.titleEn!
+                      : challenge.titleAr),
+            arabic: ar,
+          );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -1222,11 +1287,14 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
         ),
       const SizedBox(height: 18),
       Text(
-        ar
-            ? challenge.descriptionAr
-            : (challenge.descriptionEn?.isNotEmpty == true
-                  ? challenge.descriptionEn!
-                  : challenge.descriptionAr),
+        _beautyChallengeCopy(
+          ar
+              ? challenge.descriptionAr
+              : (challenge.descriptionEn?.isNotEmpty == true
+                    ? challenge.descriptionEn!
+                    : challenge.descriptionAr),
+          arabic: ar,
+        ),
         style: const TextStyle(fontSize: 16, height: 1.6),
       ),
       if ((ar
@@ -1246,9 +1314,12 @@ class _ChallengeRoomScreenState extends State<ChallengeRoomScreen> {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  (ar
-                      ? challenge.eligibilityCriteriaAr
-                      : challenge.eligibilityCriteriaEn)!,
+                  _beautyChallengeCopy(
+                    (ar
+                        ? challenge.eligibilityCriteriaAr
+                        : challenge.eligibilityCriteriaEn)!,
+                    arabic: ar,
+                  ),
                 ),
               ],
             ),

@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:record/record.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/dio_client.dart';
@@ -323,7 +324,9 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _pickAttachment() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
+      allowedExtensions: AppVariant.isBeautyPlay
+          ? const ['jpg', 'jpeg', 'png', 'webp']
+          : const ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'],
     );
     final path = result?.files.single.path;
     if (path == null || !mounted) return;
@@ -549,11 +552,19 @@ class _ChatScreenState extends State<ChatScreen> {
                 Text(
                   Localizations.localeOf(context).languageCode == 'ar'
                       ? (widget.careScope == 'team'
-                            ? 'فريق العيادة'
-                            : 'محادثة خاصة مع الدكتورة')
+                            ? (AppVariant.isBeautyPlay
+                                  ? 'فريق عناية Hanova'
+                                  : 'فريق العيادة')
+                            : (AppVariant.isBeautyPlay
+                                  ? 'محادثة عناية خاصة'
+                                  : 'محادثة خاصة مع الدكتورة'))
                       : (widget.careScope == 'team'
-                            ? 'Clinic team'
-                            : 'Private doctor chat'),
+                            ? (AppVariant.isBeautyPlay
+                                  ? 'Hanova care team'
+                                  : 'Clinic team')
+                            : (AppVariant.isBeautyPlay
+                                  ? 'Private care chat'
+                                  : 'Private doctor chat')),
                 ),
                 Text(
                   context.tr(
@@ -572,7 +583,8 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
             actions: [
-              if (_canContactOnWhatsApp &&
+              if (!AppVariant.isBeautyPlay &&
+                  _canContactOnWhatsApp &&
                   _whatsAppPhone(_contactPhone) != null) ...[
                 IconButton(
                   onPressed: _callContact,
@@ -940,7 +952,7 @@ class _ChatScreenState extends State<ChatScreen> {
               color: AppColors.primary,
             ),
           ),
-          if (_canContactOnWhatsApp)
+          if (!AppVariant.isBeautyPlay && _canContactOnWhatsApp)
             IconButton(
               onPressed: _toggleRecording,
               icon: Icon(

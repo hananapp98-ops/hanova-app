@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/widgets/hanova_auth_shell.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_state.dart';
@@ -177,9 +178,11 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         const SizedBox(height: 7),
-                        const Text(
-                          'BEAUTY  •  CLINIC  •  CARE',
-                          style: TextStyle(
+                        Text(
+                          AppVariant.isBeautyPlay
+                              ? 'BEAUTY  •  CARE  •  SHOP'
+                              : 'BEAUTY  •  CLINIC  •  CARE',
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w600,
@@ -207,8 +210,12 @@ class _SplashScreenState extends State<SplashScreen>
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 _FeaturePill(
-                                  icon: Icons.medical_services_outlined,
-                                  label: 'عيادة',
+                                  icon: AppVariant.isBeautyPlay
+                                      ? Icons.spa_outlined
+                                      : Icons.medical_services_outlined,
+                                  label: AppVariant.isBeautyPlay
+                                      ? 'جلسات'
+                                      : 'عيادة',
                                 ),
                                 SizedBox(width: 8),
                                 _FeaturePill(

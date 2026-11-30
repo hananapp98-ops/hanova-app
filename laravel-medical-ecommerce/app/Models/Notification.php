@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\FirebaseMessagingService;
+use App\Support\BeautyCareCopy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -73,13 +74,21 @@ class Notification extends Model
         $data = $this->data ?? [];
         $translated = $data['translations'][$locale][$field] ?? $data[$field.'_'.$locale] ?? null;
 
-        return is_string($translated) && trim($translated) !== ''
+        $content = is_string($translated) && trim($translated) !== ''
             ? $translated
             : (string) $this->{$field};
+
+        return BeautyCareCopy::text($content, $locale) ?? '';
     }
 
     protected static function booted(): void
     {
+        static::creating(function (Notification $notification) {
+            $notification->title = BeautyCareCopy::text($notification->title, 'ar');
+            $notification->body = BeautyCareCopy::text($notification->body, 'ar');
+            $notification->data = BeautyCareCopy::notificationData($notification->data);
+        });
+
         static::created(function (Notification $notification) {
             DB::afterCommit(function () use ($notification) {
                 app(FirebaseMessagingService::class)->sendNotification($notification);

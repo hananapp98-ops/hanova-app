@@ -5,16 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Events\ChallengeMessageSent;
 use App\Http\Controllers\Controller;
 use App\Models\Challenge;
-use App\Models\ChallengeMessage;
 use App\Models\ChallengeApplication;
+use App\Models\ChallengeMessage;
 use App\Models\ChallengeTask;
 use App\Models\Notification;
 use App\Models\User;
-use Illuminate\Support\Str;
+use App\Support\BeautyCareCopy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ChallengeController extends Controller
 {
@@ -36,6 +37,7 @@ class ChallengeController extends Controller
     public function show(Request $request, Challenge $challenge): JsonResponse
     {
         $challenge->load('doctor:id,name')->loadCount(['members as members_count' => fn ($query) => $query->where('challenge_members.status', 'active')]);
+
         return response()->json(['data' => $this->challengePayload($challenge, $request->user())]);
     }
 
@@ -120,6 +122,7 @@ class ChallengeController extends Controller
     public function leave(Request $request, Challenge $challenge): JsonResponse
     {
         $challenge->members()->updateExistingPivot($request->user()->id, ['status' => 'left']);
+
         return response()->json(['message' => 'Left challenge successfully.']);
     }
 
@@ -129,6 +132,7 @@ class ChallengeController extends Controller
         $messages = $challenge->messages()->with('sender:id,name')->latest()->paginate(50);
         $items = $messages->getCollection()->reverse()->values()
             ->map(fn (ChallengeMessage $message) => $this->messagePayload($message, $request->user()->id));
+
         return response()->json(['data' => $items, 'meta' => ['next_page_url' => $messages->nextPageUrl()]]);
     }
 
@@ -138,7 +142,7 @@ class ChallengeController extends Controller
         $this->authorizeMember($request, $challenge, requireWritable: true);
         $data = $request->validate([
             'body' => ['nullable', 'string', 'max:5000', 'required_without:attachment'],
-            'attachment' => ['nullable', 'file', 'max:15360', 'mimes:jpg,jpeg,png,webp,pdf'],
+            'attachment' => ['nullable', 'image', 'max:8192', 'mimes:jpg,jpeg,png,webp'],
         ]);
 
         $path = null;
@@ -146,8 +150,7 @@ class ChallengeController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $path = $file->store("challenges/{$challenge->id}", 'public');
-            $type = str_starts_with((string) $file->getMimeType(), 'image/') ? 'image'
-                : (str_starts_with((string) $file->getMimeType(), 'audio/') ? 'audio' : 'file');
+            $type = 'image';
         }
 
         $message = ChallengeMessage::create([
@@ -189,14 +192,15 @@ class ChallengeController extends Controller
             ->get()->map(fn (ChallengeTask $task) => [
                 'id' => $task->id,
                 'week_number' => $task->week_number,
-                'title_ar' => $task->title_ar,
-                'title_en' => $task->title_en,
-                'instructions_ar' => $task->instructions_ar,
-                'instructions_en' => $task->instructions_en,
+                'title_ar' => BeautyCareCopy::text($task->title_ar, 'ar'),
+                'title_en' => BeautyCareCopy::text($task->title_en, 'en'),
+                'instructions_ar' => BeautyCareCopy::text($task->instructions_ar, 'ar'),
+                'instructions_en' => BeautyCareCopy::text($task->instructions_en, 'en'),
                 'due_at' => $task->due_at?->toDateString(),
                 'requires_photo' => $task->requires_photo,
                 'is_completed' => $task->checkIns->isNotEmpty(),
             ]);
+
         return response()->json(['data' => $tasks]);
     }
 
@@ -215,13 +219,16 @@ class ChallengeController extends Controller
             ['user_id' => $request->user()->id],
             ['note' => $data['note'] ?? null, 'photo_path' => $path, 'completed_at' => now()],
         );
+
         return response()->json(['message' => 'Weekly check-in saved.']);
     }
 
     private function authorizeMember(Request $request, Challenge $challenge, bool $requireWritable = false): void
     {
         $user = $request->user();
-        if ($user->hasAnyRole(['admin', 'staff']) || (int) $challenge->doctor_id === (int) $user->id) return;
+        if ($user->hasAnyRole(['admin', 'staff']) || (int) $challenge->doctor_id === (int) $user->id) {
+            return;
+        }
         $membership = $challenge->members()->where('users.id', $user->id)->first()?->pivot;
         abort_unless($membership && in_array($membership->status, $requireWritable ? ['active'] : ['active', 'muted'], true), 403);
     }
@@ -233,14 +240,15 @@ class ChallengeController extends Controller
             ->where('user_id', $user->id)
             ->first();
         $canModerate = $user->hasAnyRole(['admin', 'staff']) || (int) $challenge->doctor_id === (int) $user->id;
+
         return [
             'id' => $challenge->id,
-            'title_ar' => $challenge->title_ar,
-            'title_en' => $challenge->title_en,
-            'description_ar' => $challenge->description_ar,
-            'description_en' => $challenge->description_en,
-            'eligibility_criteria_ar' => $challenge->eligibility_criteria_ar,
-            'eligibility_criteria_en' => $challenge->eligibility_criteria_en,
+            'title_ar' => BeautyCareCopy::text($challenge->title_ar, 'ar'),
+            'title_en' => BeautyCareCopy::text($challenge->title_en, 'en'),
+            'description_ar' => BeautyCareCopy::text($challenge->description_ar, 'ar'),
+            'description_en' => BeautyCareCopy::text($challenge->description_en, 'en'),
+            'eligibility_criteria_ar' => BeautyCareCopy::text($challenge->eligibility_criteria_ar, 'ar'),
+            'eligibility_criteria_en' => BeautyCareCopy::text($challenge->eligibility_criteria_en, 'en'),
             'image_url' => $challenge->image_path ? Storage::disk('public')->url($challenge->image_path) : null,
             'starts_at' => $challenge->starts_at?->toDateString(),
             'ends_at' => $challenge->ends_at?->toDateString(),
@@ -248,8 +256,8 @@ class ChallengeController extends Controller
             'max_members' => $challenge->max_members,
             'members_count' => $challenge->members_count ?? 0,
             'doctor' => $challenge->doctor,
-            'reward_text_ar' => $challenge->reward_text_ar,
-            'reward_text_en' => $challenge->reward_text_en,
+            'reward_text_ar' => BeautyCareCopy::text($challenge->reward_text_ar, 'ar'),
+            'reward_text_en' => BeautyCareCopy::text($challenge->reward_text_en, 'en'),
             'membership_status' => $membership?->status,
             'application_status' => $application?->status,
             'application_review_note' => $application?->review_note,

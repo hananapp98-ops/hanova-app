@@ -44,7 +44,7 @@
     <div class="shell header-inner">
         <a class="brand" href="{{ route('site.home') }}">
             <img src="{{ asset('images/hanova-mark.svg') }}" alt="">
-            <span><strong>Hanova</strong><small>BEAUTY · CLINIC · CARE</small></span>
+            <span><strong>Hanova</strong><small>BEAUTY · CARE · STORE</small></span>
         </a>
         <div class="header-actions">
             <a class="home-link" href="{{ route('site.home') }}" data-home-link>Back to home</a>

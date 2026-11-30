@@ -7,12 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Challenge;
 use App\Models\ChallengeApplication;
 use App\Models\ChallengeMessage;
-use App\Models\ChallengeTask;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ChallengeController extends Controller
 {
@@ -26,12 +25,13 @@ class ChallengeController extends Controller
             ])
             ->latest()
             ->paginate(15);
+
         return view('admin.challenges.index', compact('challenges'));
     }
 
     public function create()
     {
-        return view('admin.challenges.form', ['challenge' => new Challenge(), 'doctors' => $this->doctors()]);
+        return view('admin.challenges.form', ['challenge' => new Challenge, 'doctors' => $this->doctors()]);
     }
 
     public function show(Challenge $challenge)
@@ -43,6 +43,7 @@ class ChallengeController extends Controller
             'messages' => fn ($query) => $query->with('sender:id,name')->latest()->limit(50),
             'applications' => fn ($query) => $query->with('user:id,name,phone')->latest(),
         ]);
+
         return view('admin.challenges.show', compact('challenge'));
     }
 
@@ -51,6 +52,7 @@ class ChallengeController extends Controller
         $data = $this->validated($request);
         $data['image_path'] = $request->file('image')?->store('challenges', 'public');
         Challenge::create($data);
+
         return redirect()->route('admin.challenges.index')->with('success', 'تم إنشاء التحدي بنجاح');
     }
 
@@ -63,17 +65,23 @@ class ChallengeController extends Controller
     {
         $data = $this->validated($request);
         if ($request->hasFile('image')) {
-            if ($challenge->image_path) Storage::disk('public')->delete($challenge->image_path);
+            if ($challenge->image_path) {
+                Storage::disk('public')->delete($challenge->image_path);
+            }
             $data['image_path'] = $request->file('image')->store('challenges', 'public');
         }
         $challenge->update($data);
+
         return redirect()->route('admin.challenges.index')->with('success', 'تم تحديث التحدي بنجاح');
     }
 
     public function destroy(Challenge $challenge)
     {
-        if ($challenge->image_path) Storage::disk('public')->delete($challenge->image_path);
+        if ($challenge->image_path) {
+            Storage::disk('public')->delete($challenge->image_path);
+        }
         $challenge->delete();
+
         return back()->with('success', 'تم حذف التحدي');
     }
 
@@ -102,6 +110,7 @@ class ChallengeController extends Controller
                     'data' => ['challenge_id' => $challenge->id, 'week_number' => $data['week_number']],
                 ]));
         }
+
         return back()->with('success', 'تم حفظ مهمة الأسبوع');
     }
 
@@ -110,6 +119,7 @@ class ChallengeController extends Controller
         $data = $request->validate(['status' => ['required', 'in:active,muted,removed']]);
         abort_unless($challenge->members()->where('users.id', $user->id)->exists(), 404);
         $challenge->members()->updateExistingPivot($user->id, ['status' => $data['status']]);
+
         return back()->with('success', 'تم تحديث حالة المشتركة');
     }
 
@@ -162,6 +172,7 @@ class ChallengeController extends Controller
     {
         abort_unless((int) $message->challenge_id === (int) $challenge->id, 404);
         $message->update(['is_pinned' => ! $message->is_pinned]);
+
         return back()->with('success', 'تم تحديث تثبيت الرسالة');
     }
 
@@ -170,7 +181,7 @@ class ChallengeController extends Controller
         abort_if($challenge->status === 'completed', 422, 'انتهى التحدي وأصبحت المحادثة للقراءة فقط.');
         $data = $request->validate([
             'body' => ['nullable', 'string', 'max:5000', 'required_without:attachment'],
-            'attachment' => ['nullable', 'file', 'max:15360', 'mimes:jpg,jpeg,png,webp,mp3,m4a,aac,wav,pdf'],
+            'attachment' => ['nullable', 'image', 'max:8192', 'mimes:jpg,jpeg,png,webp'],
         ]);
 
         $path = null;
@@ -178,8 +189,7 @@ class ChallengeController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $path = $file->store("challenges/{$challenge->id}", 'public');
-            $type = str_starts_with((string) $file->getMimeType(), 'image/') ? 'image'
-                : (str_starts_with((string) $file->getMimeType(), 'audio/') ? 'audio' : 'file');
+            $type = 'image';
         }
 
         $message = ChallengeMessage::create([
@@ -199,7 +209,7 @@ class ChallengeController extends Controller
         $challenge->members()->wherePivotIn('status', ['active', 'muted'])->pluck('users.id')->each(
             fn ($userId) => Notification::create([
                 'user_id' => $userId,
-                'title' => 'رسالة من الدكتورة في '.$challenge->title_ar,
+                'title' => 'رسالة من فريق Hanova في '.$challenge->title_ar,
                 'body' => $message->body ?: 'مرفق جديد',
                 'type' => 'challenge_message',
                 'data' => ['challenge_id' => $challenge->id, 'message_id' => $message->id],
@@ -212,8 +222,11 @@ class ChallengeController extends Controller
     public function deleteMessage(Challenge $challenge, ChallengeMessage $message)
     {
         abort_unless((int) $message->challenge_id === (int) $challenge->id, 404);
-        if ($message->attachment_path) Storage::disk('public')->delete($message->attachment_path);
+        if ($message->attachment_path) {
+            Storage::disk('public')->delete($message->attachment_path);
+        }
         $message->delete();
+
         return back()->with('success', 'تم حذف الرسالة');
     }
 

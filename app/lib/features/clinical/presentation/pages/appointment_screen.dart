@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hanova_ui.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -321,6 +322,30 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   Widget _buildAppointmentTypeSelector() {
+    if (AppVariant.isBeautyPlay) {
+      return Row(
+        children: [
+          Expanded(
+            child: _buildAppointmentTypeCard(
+              'Consultation',
+              context.tr('consultation_type'),
+              Icons.auto_awesome_outlined,
+              context.tr('duration_15_min'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _buildAppointmentTypeCard(
+              'Session',
+              context.tr('session_type'),
+              Icons.spa_outlined,
+              context.tr('duration_60_min'),
+            ),
+          ),
+        ],
+      );
+    }
+
     return Column(
       children: [
         Row(
@@ -366,7 +391,9 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
             value: 'doctor',
             title: context.tr('with_doctor_hanan'),
             subtitle: context.tr('paid_appointment'),
-            icon: Icons.medical_services_outlined,
+            icon: AppVariant.isBeautyPlay
+                ? Icons.face_retouching_natural
+                : Icons.medical_services_outlined,
           ),
         ),
         const SizedBox(width: 12),
@@ -438,14 +465,15 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   Widget _buildSpecialtySelector() {
-    const specialties = [
+    final specialties = [
       ('Skin', 'skin_consultation_subject', Icons.face_retouching_natural),
       ('Hair', 'hair_consultation_subject', Icons.content_cut_rounded),
-      (
-        'Nutrition',
-        'nutrition_consultation_subject',
-        Icons.restaurant_menu_rounded,
-      ),
+      if (!AppVariant.isBeautyPlay)
+        (
+          'Nutrition',
+          'nutrition_consultation_subject',
+          Icons.restaurant_menu_rounded,
+        ),
     ];
 
     return Wrap(
@@ -492,7 +520,8 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
         _loadAvailableSlots();
       },
       child: Container(
-        height: 72,
+        constraints: const BoxConstraints(minHeight: 82),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -519,12 +548,15 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
             const SizedBox(height: 5),
             Text(
               label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: isSelected ? Colors.white : AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               duration,
               style: TextStyle(
@@ -706,6 +738,9 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   String _normalizedAppointmentType(String? value) {
+    if (AppVariant.isBeautyPlay) {
+      return value?.toLowerCase() == 'session' ? 'Session' : 'Consultation';
+    }
     return switch (value?.toLowerCase()) {
       'consultation' => 'Consultation',
       'session' => 'Session',
@@ -714,6 +749,9 @@ class _AppointmentScreenState extends State<AppointmentScreen> {
   }
 
   String _normalizedSpecialty(String? value) {
+    if (AppVariant.isBeautyPlay && value?.toLowerCase() == 'nutrition') {
+      return 'Skin';
+    }
     return switch (value?.toLowerCase()) {
       'hair' => 'Hair',
       'nutrition' => 'Nutrition',

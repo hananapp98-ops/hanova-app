@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hanova_ui.dart';
@@ -277,7 +278,9 @@ class _NotificationCard extends StatelessWidget {
       case 'offer':
         return Icons.local_offer_outlined;
       case 'clinic':
-        return Icons.local_hospital_outlined;
+        return AppVariant.isBeautyPlay
+            ? Icons.spa_outlined
+            : Icons.local_hospital_outlined;
       default:
         return Icons.notifications_none_rounded;
     }
@@ -323,15 +326,36 @@ class _NotificationCard extends StatelessWidget {
   }) {
     final languageCode = Localizations.localeOf(context).languageCode;
     final translated = _translationFromData(languageCode, field);
-    if (translated.isNotEmpty) return translated;
+    if (translated.isNotEmpty) return _beautySafeText(translated);
 
     final sourceValue = value.trim();
     final brandedValue = _legacyBrandingFallbacks[sourceValue] ?? value;
     if (languageCode == 'ar') {
-      return fallbacks[brandedValue.trim()] ?? brandedValue;
+      return _beautySafeText(fallbacks[brandedValue.trim()] ?? brandedValue);
     }
 
-    return brandedValue;
+    return _beautySafeText(brandedValue);
+  }
+
+  String _beautySafeText(String value) {
+    if (!AppVariant.isBeautyPlay) return value;
+
+    return value
+        .replaceAll(RegExp(r'\bmedical\b', caseSensitive: false), 'care')
+        .replaceAll(
+          RegExp(r'\bdoctor\b', caseSensitive: false),
+          'beauty expert',
+        )
+        .replaceAll(RegExp(r'\bpatient\b', caseSensitive: false), 'customer')
+        .replaceAll(
+          RegExp(r'\bclinic\b', caseSensitive: false),
+          'Hanova center',
+        )
+        .replaceAll('طبية', 'عناية')
+        .replaceAll('طبي', 'عناية')
+        .replaceAll('الطبيبة', 'خبيرة العناية')
+        .replaceAll('المريضة', 'العميلة')
+        .replaceAll('العيادة', 'مركز Hanova');
   }
 
   String _translationFromData(String languageCode, String field) {

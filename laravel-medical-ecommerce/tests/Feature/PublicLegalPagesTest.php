@@ -11,7 +11,12 @@ class PublicLegalPagesTest extends TestCase
         $this->get('/privacy-policy')
             ->assertOk()
             ->assertSee('سياسة الخصوصية')
-            ->assertSee('Hanova Privacy Policy')
+            ->assertSee('Nature of the service')
+            ->assertSee('الجمال والعناية الشخصية')
+            ->assertSee('BEAUTY · CARE · STORE')
+            ->assertDontSee('BEAUTY · CLINIC · CARE')
+            ->assertDontSee('السجلات الطبية')
+            ->assertDontSee('medical-file')
             ->assertSee('Beautypharmaa@gmail.com');
     }
 
@@ -21,6 +26,8 @@ class PublicLegalPagesTest extends TestCase
             ->assertOk()
             ->assertSee('طلب حذف حساب Hanova')
             ->assertSee('Hanova Account Deletion Request')
+            ->assertDontSee('السجلات الطبية')
+            ->assertDontSee('Limited medical')
             ->assertSee('Beautypharmaa@gmail.com');
     }
 }

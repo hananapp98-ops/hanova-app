@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_variant.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/hanova_ui.dart';
@@ -56,31 +57,49 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
     final teamLastMessage = lastMessageFor('team');
     final items = <_InboxConversation>[
       _InboxConversation(
-        titleAr: 'محادثة خاصة مع الدكتورة',
-        titleEn: 'Private doctor chat',
+        titleAr: AppVariant.isBeautyPlay
+            ? 'محادثة عناية خاصة'
+            : 'محادثة خاصة مع الدكتورة',
+        titleEn: AppVariant.isBeautyPlay
+            ? 'Private care chat'
+            : 'Private doctor chat',
         subtitleAr: _messagePreview(
           doctorLastMessage,
-          'هذه المحادثة لا تظهر لفريق العيادة',
+          AppVariant.isBeautyPlay
+              ? 'هذه المحادثة خاصة بينك وبين خبيرة العناية'
+              : 'هذه المحادثة لا تظهر لفريق العيادة',
         ),
         subtitleEn: _messagePreview(
           doctorLastMessage,
-          'Only you and the doctor can access this chat',
+          AppVariant.isBeautyPlay
+              ? 'Only you and the beauty expert can access this chat'
+              : 'Only you and the doctor can access this chat',
         ),
         route: '/chat/support?scope=doctor',
-        icon: Icons.health_and_safety_rounded,
+        icon: AppVariant.isBeautyPlay
+            ? Icons.face_retouching_natural
+            : Icons.health_and_safety_rounded,
         updatedAt: doctorLastMessage?['created_at']?.toString(),
         isPrivate: true,
       ),
       _InboxConversation(
-        titleAr: 'محادثة مع فريق العيادة',
-        titleEn: 'Clinic team chat',
+        titleAr: AppVariant.isBeautyPlay
+            ? 'دعم فريق Hanova'
+            : 'محادثة مع فريق العيادة',
+        titleEn: AppVariant.isBeautyPlay
+            ? 'Hanova care-team support'
+            : 'Clinic team chat',
         subtitleAr: _messagePreview(
           teamLastMessage,
-          'للدعم والمتابعة العامة مع فريق العيادة',
+          AppVariant.isBeautyPlay
+              ? 'للدعم ومتابعة روتين العناية مع فريق Hanova'
+              : 'للدعم والمتابعة العامة مع فريق العيادة',
         ),
         subtitleEn: _messagePreview(
           teamLastMessage,
-          'General support and follow-up with the clinic team',
+          AppVariant.isBeautyPlay
+              ? 'Care-routine support with the Hanova team'
+              : 'General support and follow-up with the clinic team',
         ),
         route: '/chat/support?scope=team',
         icon: Icons.groups_2_rounded,
@@ -216,8 +235,12 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                             const SizedBox(height: 4),
                             Text(
                               ar
-                                  ? 'محادثة خاصة مع العيادة وغروبات التحديات التي انضممتِ لها'
-                                  : 'Your private clinic chat and challenge groups',
+                                  ? (AppVariant.isBeautyPlay
+                                        ? 'محادثات العناية وغروبات التحديات التي انضممتِ لها'
+                                        : 'محادثة خاصة مع العيادة وغروبات التحديات التي انضممتِ لها')
+                                  : (AppVariant.isBeautyPlay
+                                        ? 'Your care chats and joined challenge groups'
+                                        : 'Your private clinic chat and challenge groups'),
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,
