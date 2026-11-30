@@ -16,12 +16,15 @@ workflows:
       changeset:
         includes:
           - app/
+          - codemagic.yaml
     environment:
       flutter: stable
       android_signing:
         - hanova_upload_keystore
       vars:
         API_BASE_URL: https://hanova-store.com/api
+        # Google Play already has version code 11 from the previous workflow.
+        ANDROID_VERSION_CODE_OFFSET: "11"
     cache:
       cache_paths:
         - $HOME/.pub-cache
@@ -33,12 +36,12 @@ workflows:
         script: flutter analyze --no-fatal-infos
       - name: Build Android App Bundle
         script: >-
-          flutter build appbundle --release --build-number=$BUILD_NUMBER
+          flutter build appbundle --release --build-number="$((ANDROID_VERSION_CODE_OFFSET + BUILD_NUMBER))"
           --dart-define="API_BASE_URL=$API_BASE_URL"
           --dart-define=HANOVA_PLAY_BEAUTY=true
       - name: Build universal APK
         script: >-
-          flutter build apk --release --build-number=$BUILD_NUMBER
+          flutter build apk --release --build-number="$((ANDROID_VERSION_CODE_OFFSET + BUILD_NUMBER))"
           --dart-define="API_BASE_URL=$API_BASE_URL"
           --dart-define=HANOVA_PLAY_BEAUTY=true
     artifacts:
