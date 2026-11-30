@@ -27,6 +27,19 @@ jobs:
       - name: Check out main
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: laravel-medical-ecommerce/package-lock.json
+
+      - name: Build frontend assets
+        working-directory: laravel-medical-ecommerce
+        run: |
+          npm ci
+          npm run build
+
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
@@ -113,9 +126,6 @@ jobs:
             --no-interaction \
             --prefer-dist \
             --optimize-autoloader
-
-          npm ci
-          npm run build
 
           if [ -L "$DEPLOY_PATH/current" ]; then
             (cd "$DEPLOY_PATH/current" && php artisan down --retry=60) || true
