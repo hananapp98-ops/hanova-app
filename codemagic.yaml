@@ -20,15 +20,21 @@ workflows:
       flutter: stable
       android_signing:
         - hanova_upload_keystore
+      vars:
+        API_BASE_URL: https://hanova-store.com/api
     scripts:
       - name: Install Flutter dependencies
         script: flutter pub get
       - name: Analyze Flutter project
         script: flutter analyze
       - name: Build Android App Bundle
-        script: flutter build appbundle --release --build-number=$BUILD_NUMBER
+        script: >-
+          flutter build appbundle --release --build-number=$BUILD_NUMBER
+          --dart-define="API_BASE_URL=$API_BASE_URL"
       - name: Build universal APK
-        script: flutter build apk --release --build-number=$BUILD_NUMBER
+        script: >-
+          flutter build apk --release --build-number=$BUILD_NUMBER
+          --dart-define="API_BASE_URL=$API_BASE_URL"
     artifacts:
       - build/app/outputs/bundle/release/*.aab
       - build/app/outputs/flutter-apk/*.apk
