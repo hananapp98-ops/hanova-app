@@ -48,9 +48,10 @@ jobs:
           PUBLIC_PATH: ${{ secrets.PUBLIC_PATH }}
         run: |
           set -euo pipefail
+          RELEASE_NAME="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           ssh -i ~/.ssh/hanova_deploy -p "${SERVER_PORT:-22}" \
             "$SERVER_USER@$SERVER_HOST" \
-            "mkdir -p '$DEPLOY_PATH' '$PUBLIC_PATH'"
+            "mkdir -p '$DEPLOY_PATH/releases/$RELEASE_NAME' '$DEPLOY_PATH/shared/storage' '$PUBLIC_PATH'"
 
           rsync -az --delete \
             --exclude='.env' \
@@ -60,7 +61,7 @@ jobs:
             --exclude='public/storage' \
             -e "ssh -i ~/.ssh/hanova_deploy -p ${SERVER_PORT:-22}" \
             laravel-medical-ecommerce/ \
-            "$SERVER_USER@$SERVER_HOST:$DEPLOY_PATH/"
+            "$SERVER_USER@$SERVER_HOST:$DEPLOY_PATH/releases/$RELEASE_NAME/"
 
       - name: Activate release
         env:
@@ -73,20 +74,39 @@ jobs:
           set -euo pipefail
           ssh -i ~/.ssh/hanova_deploy -p "${SERVER_PORT:-22}" \
             "$SERVER_USER@$SERVER_HOST" \
-            "DEPLOY_PATH='$DEPLOY_PATH' PUBLIC_PATH='$PUBLIC_PATH' bash -s" <<'REMOTE'
+            "DEPLOY_PATH='$DEPLOY_PATH' PUBLIC_PATH='$PUBLIC_PATH' RELEASE_NAME='$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT' bash -s" <<'REMOTE'
           set -euo pipefail
-          cd "$DEPLOY_PATH"
+          RELEASE_PATH="$DEPLOY_PATH/releases/$RELEASE_NAME"
+          SHARED_PATH="$DEPLOY_PATH/shared"
 
-          if [ ! -f .env ]; then
-            echo "Missing $DEPLOY_PATH/.env. Create the production environment file before the first deployment."
+          # One-time migration from the original flat deployment layout.
+          if [ ! -f "$SHARED_PATH/.env" ] && [ -f "$DEPLOY_PATH/.env" ]; then
+            cp "$DEPLOY_PATH/.env" "$SHARED_PATH/.env"
+            chmod 600 "$SHARED_PATH/.env"
+          fi
+
+          if [ ! -f "$SHARED_PATH/.env" ]; then
+            echo "Missing $SHARED_PATH/.env. Create the production environment file before the first deployment."
             exit 1
           fi
 
-          mkdir -p storage/app/public \
-            storage/framework/cache/data \
-            storage/framework/sessions \
-            storage/framework/views \
-            storage/logs bootstrap/cache
+          mkdir -p "$SHARED_PATH/storage/app/public" \
+            "$SHARED_PATH/storage/framework/cache/data" \
+            "$SHARED_PATH/storage/framework/sessions" \
+            "$SHARED_PATH/storage/framework/views" \
+            "$SHARED_PATH/storage/logs" \
+            "$RELEASE_PATH/bootstrap/cache"
+
+          # Preserve uploads from the previous flat layout on the first release.
+          if [ -d "$DEPLOY_PATH/storage" ] && [ ! -L "$DEPLOY_PATH/storage" ]; then
+            rsync -a --ignore-existing \
+              "$DEPLOY_PATH/storage/" "$SHARED_PATH/storage/"
+          fi
+
+          rm -rf "$RELEASE_PATH/storage"
+          ln -s "$SHARED_PATH/storage" "$RELEASE_PATH/storage"
+          ln -sfn "$SHARED_PATH/.env" "$RELEASE_PATH/.env"
+          cd "$RELEASE_PATH"
 
           composer install \
             --no-dev \
@@ -97,6 +117,19 @@ jobs:
           npm ci
           npm run build
 
+          if [ -L "$DEPLOY_PATH/current" ]; then
+            (cd "$DEPLOY_PATH/current" && php artisan down --retry=60) || true
+          else
+            php artisan down --retry=60 || true
+          fi
+          trap 'cd "$RELEASE_PATH" && php artisan up || true' EXIT
+
+          php artisan migrate --force
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:clear
+          php artisan view:cache
+
           # CyberPanel keeps its document root on public_html. Publish only
           # Laravel's public assets there; application code and .env remain
           # outside the web root.
@@ -106,27 +139,27 @@ jobs:
             public/ "$PUBLIC_PATH/"
 
           sed -i \
-            "s|__DIR__.'/../vendor/autoload.php'|'$DEPLOY_PATH/vendor/autoload.php'|g" \
+            "s|__DIR__.'/../vendor/autoload.php'|'$DEPLOY_PATH/current/vendor/autoload.php'|g" \
             "$PUBLIC_PATH/index.php"
           sed -i \
-            "s|__DIR__.'/../bootstrap/app.php'|'$DEPLOY_PATH/bootstrap/app.php'|g" \
+            "s|__DIR__.'/../bootstrap/app.php'|'$DEPLOY_PATH/current/bootstrap/app.php'|g" \
             "$PUBLIC_PATH/index.php"
 
+          if [ -L "$PUBLIC_PATH/storage" ]; then
+            rm "$PUBLIC_PATH/storage"
+          fi
           if [ ! -e "$PUBLIC_PATH/storage" ]; then
-            ln -s "$DEPLOY_PATH/storage/app/public" "$PUBLIC_PATH/storage"
+            ln -s "$SHARED_PATH/storage/app/public" "$PUBLIC_PATH/storage"
           fi
 
-          php artisan down --retry=60 || true
-          trap 'php artisan up || true' EXIT
-
-          php artisan migrate --force
-          php artisan optimize:clear
-          php artisan config:cache
-          php artisan route:clear
-          php artisan view:cache
+          ln -sfn "$RELEASE_PATH" "$DEPLOY_PATH/current"
           php artisan queue:restart
-
           php artisan up
           trap - EXIT
+
+          # Keep the current release plus the two previous releases.
+          find "$DEPLOY_PATH/releases" -mindepth 1 -maxdepth 1 -type d \
+            -printf '%T@ %p\n' | sort -nr | tail -n +4 | cut -d' ' -f2- | \
+            xargs -r rm -rf --
           REMOTE
 
