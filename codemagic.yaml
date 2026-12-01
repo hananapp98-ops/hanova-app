@@ -18,7 +18,9 @@ workflows:
           - app/
           - codemagic.yaml
     environment:
-      flutter: stable
+      # Match the Android Gradle 8.14 toolchain until the AGP 9 migration.
+      flutter: 3.38.7
+      java: 17
       android_signing:
         - hanova_upload_keystore
       vars:
@@ -31,7 +33,7 @@ workflows:
         - $HOME/.gradle/caches
     scripts:
       - name: Install Flutter dependencies
-        script: flutter pub get
+        script: flutter pub get --enforce-lockfile
       - name: Analyze Flutter project
         script: flutter analyze --no-fatal-infos
       - name: Build Android App Bundle
