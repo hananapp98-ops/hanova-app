@@ -46,7 +46,22 @@ workflows:
           flutter build apk --release --build-number="$((ANDROID_VERSION_CODE_OFFSET + BUILD_NUMBER))"
           --dart-define="API_BASE_URL=$API_BASE_URL"
           --dart-define=HANOVA_PLAY_BEAUTY=true
+      - name: Stage Android build artifacts
+        script: |
+          set -eu
+          artifact_dir="$CM_BUILD_DIR/codemagic-artifacts"
+          mkdir -p "$artifact_dir"
+          for file in \
+            build/app/outputs/bundle/release/app-release.aab \
+            build/app/outputs/flutter-apk/app-release.apk; do
+            if [ ! -s "$file" ]; then
+              echo "Missing or empty build artifact: $file" >&2
+              exit 1
+            fi
+            cp "$file" "$artifact_dir/"
+          done
+          ls -lh "$artifact_dir"
     artifacts:
-      - app/build/app/outputs/bundle/release/*.aab
-      - app/build/app/outputs/flutter-apk/*.apk
+      - $CM_BUILD_DIR/codemagic-artifacts/app-release.aab
+      - $CM_BUILD_DIR/codemagic-artifacts/app-release.apk
       - flutter_drive.log
